@@ -26,5 +26,5 @@ e:"$Sreact.suspense"
 6:["$","$L11",null,{"address":"demo-1"}]
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 8:null
-a:{"metadata":[["$","title","0",{"children":"Launchpad 14"}],["$","meta","1",{"name":"description","content":"Launch and trade coins on Solana. Every coin starts on a bonding curve and graduates to Uniswap v4."}]],"error":null,"digest":"$undefined"}
+a:{"metadata":[["$","title","0",{"children":"Folio"}],["$","meta","1",{"name":"description","content":"Launch and trade coins on Solana. Every coin starts on a bonding curve and graduates to Uniswap v4."}]],"error":null,"digest":"$undefined"}
 f:"$a:metadata"

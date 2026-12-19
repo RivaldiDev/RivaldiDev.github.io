@@ -21,5 +21,5 @@ f:I[5104,[],"ViewportBoundary"]
 a:"$0:f:0:1:2:children:2:children:1:props:children:0:props:params"
 10:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 c:null
-e:{"metadata":[["$","title","0",{"children":"Launchpad 13 · Orbit L2 launchpad"}],["$","meta","1",{"name":"description","content":"Launch a token on Orbit L2, paired with HYPE and more."}]],"error":null,"digest":"$undefined"}
+e:{"metadata":[["$","title","0",{"children":"Apogee · Orbit L2 launchpad"}],["$","meta","1",{"name":"description","content":"Launch a token on Orbit L2, paired with HYPE and more."}]],"error":null,"digest":"$undefined"}
 13:"$e:metadata"

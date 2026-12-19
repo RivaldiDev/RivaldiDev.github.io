@@ -1,36 +1,27 @@
 import { GlassButton } from "@/components/liquid-glass/glass-button";
-import { TELEGRAM_HANDLE, TELEGRAM_URL } from "@/data/launchpads";
+import { NAV_TINT } from "@/components/glass-look";
 
 export default function HeroGlassControls() {
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-start gap-3.5">
+    <div className="mt-9 flex flex-wrap items-center justify-start gap-3.5">
       <GlassButton
         asChild
         size="lg"
-        material="tinted"
+        tint={NAV_TINT}
         tempo="quick"
-        className="bg-[#fde6be] text-[#090705]"
+        className="text-[#f5f5f5]"
       >
-        <a href="#projects">View Projects</a>
+        <a href="#contact">
+          <span>Start your launchpad</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </a>
       </GlassButton>
 
-      <GlassButton
-        asChild
-        size="lg"
-        tint={0.38}
-        tempo="quick"
-        className="text-[#fff8ee]"
-      >
-        <a href={TELEGRAM_URL} target="_blank" rel="noopener">
-          <img
-            src="/assets/icons/telegram.svg"
-            alt=""
-            width={16}
-            height={16}
-            className="size-4 shrink-0"
-          />
-          <span>Message {TELEGRAM_HANDLE}</span>
-        </a>
+      <GlassButton asChild size="lg" tint={NAV_TINT} tempo="quick" className="text-[#f5f5f5]">
+        <a href="#projects">Browse 15 builds</a>
       </GlassButton>
     </div>
   );

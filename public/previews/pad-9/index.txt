@@ -23,4 +23,4 @@ e:"$Sreact.suspense"
 12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f1eee2","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#0a0b09","media":"(prefers-color-scheme: dark)"}]]
 17:I[46806,["$2","$3","$4"],"IconMark"]
 f:null
-15:[["$","title","0",{"children":"Launchpad 9"}],["$","meta","1",{"name":"robots","content":"noindex, nofollow"}],["$","link","2",{"rel":"icon","href":"/previews/pad-9/icon.svg?icon.3h1anj2hbv0vl.svg","sizes":"any","type":"image/svg+xml"}],["$","$L17","3",{}]]
+15:[["$","title","0",{"children":"Ticker"}],["$","meta","1",{"name":"robots","content":"noindex, nofollow"}],["$","link","2",{"rel":"icon","href":"/previews/pad-9/icon.svg?icon.3h1anj2hbv0vl.svg","sizes":"any","type":"image/svg+xml"}],["$","$L17","3",{}]]

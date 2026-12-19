@@ -26,4 +26,4 @@ a:C
 14:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f1eee2","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#0a0b09","media":"(prefers-color-scheme: dark)"}]]
 19:I[46806,["$2","$3","$4"],"IconMark"]
 11:null
-17:[["$","title","0",{"children":"Fees | Launchpad 9"}],["$","meta","1",{"name":"robots","content":"noindex, nofollow"}],["$","link","2",{"rel":"icon","href":"/previews/pad-9/icon.svg?icon.3h1anj2hbv0vl.svg","sizes":"any","type":"image/svg+xml"}],["$","$L19","3",{}]]
+17:[["$","title","0",{"children":"Fees | Ticker"}],["$","meta","1",{"name":"robots","content":"noindex, nofollow"}],["$","link","2",{"rel":"icon","href":"/previews/pad-9/icon.svg?icon.3h1anj2hbv0vl.svg","sizes":"any","type":"image/svg+xml"}],["$","$L19","3",{}]]

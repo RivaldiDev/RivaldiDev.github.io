@@ -97,6 +97,9 @@ const verdicts = new WeakMap<Drawable, { key: string; ok: boolean }>()
  * tried once on a 1×1 canvas first. `key` is whatever makes it a different picture.
  */
 function isClean(source: Drawable, key = '') {
+  // Another glass layer's own canvas is drawn only from sources that passed this test, so it
+  // cannot be tainted. Probing it would read it back from the GPU (a stall per nested glass).
+  if (source instanceof HTMLCanvasElement && source.hasAttribute('data-glass-canvas')) return true
   const known = verdicts.get(source)
   if (known && known.key === key) return known.ok
   let ok = false

@@ -20,4 +20,4 @@ e:I[12741,["$2","$3"],"$d"]
 f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0b0c0c"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]
 14:I[59669,["$2","$3"],"IconMark"]
 c:null
-12:[["$","title","0",{"children":"Launchpad 10"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium. Every trade deepens its pool."}],["$","link","2",{"rel":"icon","href":"/previews/pad-10/brand/badge.svg"}],["$","$L14","3",{}]]
+12:[["$","title","0",{"children":"Strata"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium. Every trade deepens its pool."}],["$","link","2",{"rel":"icon","href":"/previews/pad-10/brand/badge.svg"}],["$","$L14","3",{}]]

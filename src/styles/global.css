@@ -2,15 +2,28 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --color-ground: #050507;
-  --color-surface: #0d0d10;
-  --color-surface-raised: #141418;
-  --color-ink: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-subtle: #71717a;
-  --color-amber: #f2a854;
-  --color-gold: #f9cd8c;
+  /* Quiet Silver, dark mode: every UI colour comes from these. */
+  --color-qs-surface: #303030;        /* raised surfaces: cards */
+  --color-qs-selected: #101010;       /* the page ground, image wells */
+  --color-qs-hover: #202020;          /* hover surface */
+  --color-qs-text: #f5f5f5;           /* base text */
+  --color-qs-body: #a5a5a5;           /* body text */
+  --color-qs-selected-text: #919191;  /* quiet text */
+  --color-qs-accent: #afafaf;         /* shared accent */
+  --color-qs-divider: #585858;
+  --color-qs-focus: #7d7d7d;
+
+  --color-ground: #101010;
+  --color-surface: #202020;
+  --color-surface-raised: #303030;
+  --color-ink: #f5f5f5;
+  --color-muted: #a5a5a5;
+  --color-subtle: #7d7d7d;
   --color-hairline: rgba(255, 255, 255, 0.12);
+  /* Call to action: the shared accent, lighter on hover, dark text. */
+  --color-cta: #afafaf;
+  --color-cta-hover: #c4c4c4;
+  --color-cta-ink: #101010;
 
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -19,8 +32,8 @@
 
 @layer base {
   html {
-    background-color: #050507;
-    color: #f4f4f5;
+    background-color: #101010;
+    color: #f5f5f5;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -32,12 +45,12 @@
     min-height: 100dvh;
     overflow-x: hidden;
     background-color: transparent;
-    color: #f4f4f5;
+    color: #f5f5f5;
   }
 
   ::selection {
-    background: rgba(242, 168, 84, 0.28);
-    color: #fff8ee;
+    background: rgba(175, 175, 175, 0.28);
+    color: #f5f5f5;
   }
 
   h1, h2, h3, h4 {
@@ -50,7 +63,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid rgba(249, 205, 140, 0.85);
+    outline: 2px solid #7d7d7d;
     outline-offset: 2px;
   }
 }
@@ -62,7 +75,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #9e4418 0%, #f2a854 60%, #fff5e2 100%);
+  background: linear-gradient(90deg, #585858 0%, #afafaf 60%, #f5f5f5 100%);
   transform-origin: 0 50%;
   transform: scaleX(0);
   z-index: 60;
@@ -95,7 +108,7 @@
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
-  color: #b4b4bd;
+  color: #a5a5a5;
 }
 
 .type-card-title {
@@ -116,15 +129,15 @@
 
 /* ---------- Lightweight static fallback for 404 & DemoDock ---------- */
 .lg-nav {
-  background: rgba(14, 13, 16, 0.72);
-  border: 1px solid rgba(255, 245, 232, 0.22);
+  background: rgba(32, 32, 32, 0.72);
+  border: 1px solid rgba(245, 245, 245, 0.22);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
 }
 
 .lg-panel {
-  background: rgba(14, 13, 16, 0.7);
-  border: 1px solid rgba(255, 245, 232, 0.2);
+  background: rgba(32, 32, 32, 0.7);
+  border: 1px solid rgba(245, 245, 245, 0.2);
   border-radius: 26px;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -139,17 +152,38 @@
   padding: 0.72rem 1.45rem;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #f4f4f5;
-  background: rgba(255, 248, 238, 0.08);
-  border: 1px solid rgba(255, 245, 232, 0.24);
+  color: #f5f5f5;
+  background: rgba(245, 245, 245, 0.08);
+  border: 1px solid rgba(245, 245, 245, 0.24);
   cursor: pointer;
 }
 
 .lg-btn--primary {
-  color: #090705;
-  background: #fde6be;
-  border: 1px solid #fde6be;
+  color: #101010;
+  background: #afafaf;
+  border: 1px solid #afafaf;
 }
+
+/* ---------- Launchpad previews: moving marquee ---------- */
+/* Two full-bleed rows; the section keeps its max width, the rows break out of it. */
+.pad-marquee { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+.pad-marquee-row {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+.pad-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 20px;
+  padding-right: 20px;
+  animation: chain-scroll 80s linear infinite;
+  will-change: transform;
+}
+.pad-marquee-track.is-reverse { animation-direction: reverse; animation-duration: 72s; }
+.pad-marquee-row:hover .pad-marquee-track,
+.pad-marquee-row:focus-within .pad-marquee-track { animation-play-state: paused; }
+.pad-marquee-card { width: clamp(250px, 30vw, 440px); flex-shrink: 0; }
 
 /* ---------- Running Chain Network Marquee ---------- */
 .chain-marquee-wrap {
@@ -197,6 +231,90 @@ html.js-ready [data-reveal].is-in {
   transform: translateY(0);
 }
 
+/* ---------- Hero ---------- */
+/* The hero turns the black hole when dragged (see blackhole-gl.ts). Vertical swipes still
+   scroll the page and pinch still zooms the page; the hole itself has no zoom. */
+#top {
+  touch-action: pan-y pinch-zoom;
+}
+#top.over-hole {
+  cursor: grab;
+}
+#top.is-dragging-hole,
+#top.is-dragging-hole * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+/* Stats under the hero copy: hairline dividers between them. */
+.hero-stat + .hero-stat {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hero-stat-value {
+  color: #f5f5f5;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Footer: a horizon, the rim of a galaxy far larger than the screen ----------
+   The band image is a window on the galaxy, in units of its radius: x from -0.45 to 0.45,
+   y from -0.97 to -0.5 (the centre is 0). Its edge, the limb, is at radius 0.915, so it
+   crosses the band's middle 0.055 units below the top. */
+.site-footer {
+  --band: 130vw;                       /* the band's width on screen */
+  --unit: calc(var(--band) / 0.9);     /* one radius unit, in px */
+}
+@media (max-width: 640px) {
+  .site-footer {
+    --band: 230vw;                     /* phones: a closer view, so the surface holds the text */
+  }
+}
+.galaxy-zone {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.galaxy-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.horizon {
+  /* the limb lands this far under the headline */
+  --gap: clamp(0.5rem, 1.2vw, 1rem);
+  /* deep enough to show the surface under the text, cut where the footer ends */
+  min-height: min(calc(var(--unit) * 0.3), 62svh);
+}
+.horizon-band {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--gap) - var(--unit) * 0.055);
+  width: var(--band);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  /* The galaxy turns about its own centre, 0.97 units under the band's top (206% of its
+     height): a slow sway back and forth carries the arms along the horizon. */
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: 50% 206.4%;
+  animation: horizon-sway 90s ease-in-out infinite alternate;
+}
+@keyframes horizon-sway {
+  from { transform: translateX(-50%) rotate(-1.2deg); }
+  to { transform: translateX(-50%) rotate(1.2deg); }
+}
+.horizon-surface {
+  padding-top: calc(var(--gap) + clamp(2.25rem, 4vw, 3.5rem));
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+/* The page flows into the footer: no edge where the galaxy's sky begins. */
+.galaxy-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #101010 0%, rgba(16, 16, 16, 0.6) 14%, rgba(16, 16, 16, 0) 32%);
+}
+
+
 /* ---------- Scrollbars ---------- */
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
@@ -213,6 +331,19 @@ html.js-ready [data-reveal].is-in {
 @media (prefers-reduced-motion: reduce) {
   .chain-marquee-track {
     animation: none !important;
+  }
+  .horizon-band {
+    animation: none !important;
+  }
+  .pad-marquee-track {
+    animation: none !important;
+  }
+  .pad-marquee-row {
+    overflow-x: auto;
+  }
+  /* The loop's second copy is only there to make the motion seamless. */
+  .pad-marquee-card[aria-hidden="true"] {
+    display: none;
   }
   html.js-ready [data-reveal] {
     opacity: 1 !important;

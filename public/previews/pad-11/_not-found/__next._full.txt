@@ -14,4 +14,4 @@ e:I[77819,["/previews/pad-11/_next/static/chunks/1_1cjppfh9ml4.js","/previews/pa
 9:C
 b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#140e0b"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]
 8:null
-d:[["$","title","0",{"children":"Launchpad 11"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium. Every trade burns it."}]]
+d:[["$","title","0",{"children":"Hearth"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium. Every trade burns it."}]]

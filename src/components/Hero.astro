@@ -1,29 +1,59 @@
 ---
 import HeroGlassControls from "@/components/HeroGlassControls";
-import HeroGlassMetrics from "@/components/HeroGlassMetrics";
+import { HERO_STATS } from "@/data/launchpads";
 ---
 <header id="top" class="relative flex min-h-[94svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32">
   <div class="relative z-10 mx-auto w-full max-w-6xl px-5">
-    <div class="max-w-xl text-left">
+    <div class="max-w-[40rem] text-left">
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute -top-12 -left-10 -z-10 h-[420px] w-[min(96vw,640px)] rounded-full blur-3xl"
-        style="background: radial-gradient(ellipse at center, rgba(4,4,7,0.82) 0%, rgba(4,4,7,0.5) 55%, rgba(4,4,7,0) 85%);"
+        class="pointer-events-none absolute -top-12 -left-10 -z-10 h-[460px] w-[min(96vw,700px)] rounded-full blur-3xl"
+        style="background: radial-gradient(ellipse at center, rgba(16, 16, 16,0.82) 0%, rgba(16, 16, 16,0.5) 55%, rgba(16, 16, 16,0) 85%);"
       ></div>
 
-      <h1 class="type-hero text-[#fff9f0]" style="text-shadow: 0 8px 36px rgba(0,0,0,0.92);">
-        Token Launchpads
+      <h1 class="type-hero text-[#f5f5f5] sm:whitespace-nowrap" style="font-size: clamp(2.7rem, 5.5vw, 4.7rem); text-shadow: 0 8px 36px rgba(0,0,0,0.92);">
+        <span class="block">Build your own</span>
+        <span class="block">launchpad.</span>
       </h1>
 
-      <p class="type-subhead mt-5 max-w-lg text-[#e0dcd6]" style="text-shadow: 0 4px 20px rgba(0,0,0,0.95);">
+      <p class="type-subhead mt-6 max-w-lg text-[#a5a5a5]" style="text-shadow: 0 4px 20px rgba(0,0,0,0.95);">
         I engineer custom token launchpads for founders and protocols. From bonding curves to live terminals, every build ships ready for real volume.
       </p>
 
       <HeroGlassControls client:load />
 
-      <div class="mt-10 max-w-lg">
-        <HeroGlassMetrics client:load />
-      </div>
+      <dl
+        class="mt-12 grid max-w-lg grid-cols-3 max-lg:rounded-2xl max-lg:border max-lg:border-white/10 max-lg:bg-[#101010]/60 max-lg:py-4 max-lg:backdrop-blur-md"
+      >
+        {HERO_STATS.map((stat) => (
+          <div class="hero-stat flex flex-col-reverse px-4 first:pl-5 sm:px-6 lg:first:pl-0">
+            <dt class="mt-1.5 text-[12px] font-medium text-[#a5a5a5] sm:text-[13px]" style="text-shadow: 0 1px 10px rgba(0,0,0,0.85);">
+              {stat.label}
+            </dt>
+            <dd class="hero-stat-value font-display text-3xl font-semibold tracking-[-0.035em] tabular-nums sm:text-[2.6rem] sm:leading-none" data-count={stat.value}>
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </div>
+
 </header>
+
+<script>
+  // Stats count up once, quickly, as the page opens (the HTML already holds the real values).
+  const els = document.querySelectorAll<HTMLElement>("#top [data-count]");
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const start = performance.now() + 250;
+    const dur = 1100;
+    els.forEach((el) => (el.textContent = "0"));
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / dur));
+      const k = 1 - Math.pow(1 - t, 3);
+      els.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.count) * k))));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+</script>

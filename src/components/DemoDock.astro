@@ -12,6 +12,7 @@ const next = idx < LAUNCHPADS.length - 1 ? LAUNCHPADS[idx + 1] : LAUNCHPADS[0];
 const current = LAUNCHPADS[idx];
 ---
 <div
+  data-glass-skip
   class="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pointer-events-none"
   style="padding-bottom: max(1rem, env(safe-area-inset-bottom));"
 >
@@ -21,23 +22,23 @@ const current = LAUNCHPADS[idx];
   >
     <a
       href="/#projects"
-      class="rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-[#fff8ee] hover:bg-white/10"
+      class="rounded-full px-3 py-1.5 font-mono text-[11px] font-medium text-[#f5f5f5] hover:bg-white/10"
     >
       Back
     </a>
     <span class="h-4 w-px bg-white/15" aria-hidden="true"></span>
-    <span class="hidden px-2 font-mono text-[11px] text-[#f8c883] tabular-nums sm:inline">
-      {current.num} {current.title}
+    <span class="hidden px-2 font-mono text-[11px] text-[#afafaf] tabular-nums sm:inline">
+      <span class="text-[#f5f5f5]">{current.name}</span> {current.title}
     </span>
     <a
       href={prev.demoPath}
-      class="rounded-full px-2.5 py-1.5 font-mono text-[11px] text-[#a1a1aa] hover:bg-white/10 hover:text-white"
+      class="rounded-full px-2.5 py-1.5 font-mono text-[11px] text-[#a5a5a5] hover:bg-white/10 hover:text-white"
     >
       Prev
     </a>
     <a
       href={next.demoPath}
-      class="rounded-full bg-[#fde6be] px-3 py-1.5 font-mono text-[11px] font-medium text-[#090705] hover:bg-[#fff5e2]"
+      class="rounded-full bg-cta px-3 py-1.5 font-mono text-[11px] font-medium text-cta-ink hover:bg-cta-hover"
     >
       Next
     </a>

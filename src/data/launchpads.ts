@@ -1,6 +1,7 @@
 export interface LaunchpadItem {
   id: string;
-  num: string;
+  /** The brand name shown inside the preview site. */
+  name: string;
   title: string;
   chains: string[];
   model: string;
@@ -33,7 +34,7 @@ export const HERO_STATS: { value: number; label: string }[] = [
 export const LAUNCHPADS: LaunchpadItem[] = [
   {
     id: "pad-1",
-    num: "1.",
+    name: "Petal",
     title: "Multi Chain Trading Launchpad",
     chains: ["Solana", "Robinhood Chain"],
     model: "Bonding curve to Jupiter and Uniswap v4",
@@ -44,7 +45,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-2",
-    num: "2.",
+    name: "Scribble",
     title: "On Chain Logo Launchpad",
     chains: ["Robinhood Chain"],
     model: "Bonding curve to Uniswap v4",
@@ -55,7 +56,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-3",
-    num: "3.",
+    name: "Parley",
     title: "Chat Terminal Launchpad",
     chains: ["Robinhood Chain"],
     model: "Bonding curve to locked Uniswap v3",
@@ -66,7 +67,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-4",
-    num: "4.",
+    name: "Verdant",
     title: "Locked Whirlpool Launchpad",
     chains: ["Solana"],
     model: "Orca Whirlpools locked position",
@@ -77,7 +78,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-5",
-    num: "5.",
+    name: "Fugu",
     title: "Adaptive Fee Launchpad",
     chains: ["Solana"],
     model: "Orca adaptive fee tier",
@@ -88,7 +89,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-6",
-    num: "6.",
+    name: "Bondline",
     title: "Creator Bond Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab to CPMM",
@@ -99,7 +100,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-7",
-    num: "7.",
+    name: "Spiral",
     title: "One Click Curve Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab bonding curve",
@@ -110,7 +111,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-8",
-    num: "8.",
+    name: "Driftline",
     title: "XRP Paired Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab with wXRP pair",
@@ -121,7 +122,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-9",
-    num: "9.",
+    name: "Ticker",
     title: "Custom Quote Pair Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab custom pairs",
@@ -132,7 +133,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-10",
-    num: "10.",
+    name: "Strata",
     title: "Auto Liquidity Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab floor fund",
@@ -143,7 +144,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-11",
-    num: "11.",
+    name: "Hearth",
     title: "Buyback And Burn Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab burn fee",
@@ -154,7 +155,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-12",
-    num: "12.",
+    name: "Thermae",
     title: "Holder Rewards Launchpad",
     chains: ["Solana"],
     model: "Raydium LaunchLab reward pool",
@@ -165,7 +166,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-13",
-    num: "13.",
+    name: "Apogee",
     title: "Orbit L2 Launchpad",
     chains: ["HyperEVM"],
     model: "Arbitrum Orbit terminal launchpad",
@@ -176,7 +177,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-14",
-    num: "14.",
+    name: "Folio",
     title: "Ledger Style CLMM Launchpad",
     chains: ["Solana"],
     model: "Raydium CLMM single position",
@@ -187,7 +188,7 @@ export const LAUNCHPADS: LaunchpadItem[] = [
   },
   {
     id: "pad-15",
-    num: "15.",
+    name: "Gilt",
     title: "Index Style CLMM Launchpad",
     chains: ["Solana"],
     model: "Raydium CLMM live index",

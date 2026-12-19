@@ -18,8 +18,8 @@
 1a:I[34046,["/previews/pad-11/_next/static/chunks/1_1cjppfh9ml4.js","/previews/pad-11/_next/static/chunks/1r29x2u9ykb-x.js"],"MetadataBoundary"]
 :HL["/previews/pad-11/brand/badge.svg","image"]
 8:["$","img",null,{"className":"wordmark__badge","src":"/previews/pad-11/brand/badge.svg","alt":"","width":362,"height":359}]
-9:["$","span",null,{"className":"wordmark__text","children":["pad",["$","span",null,{"children":"11"}]]}]
-a:["$","ul",null,{"className":"site-footer__links","children":[["$","li",null,{"children":["$","a",null,{"href":"https://x.com/Launchpad 11","rel":"noopener noreferrer","children":"X @Launchpad 11"}]}],["$","li",null,{"children":["$","a",null,{"href":"https://launchpad11.demo","rel":"noopener noreferrer","children":"launchpad11.demo"}]}]]}]
+9:["$","span",null,{"className":"wordmark__text","children":["hear",["$","span",null,{"children":"th"}]]}]
+a:["$","ul",null,{"className":"site-footer__links","children":[["$","li",null,{"children":["$","a",null,{"href":"https://x.com/Hearth","rel":"noopener noreferrer","children":"X @Hearth"}]}],["$","li",null,{"children":["$","a",null,{"href":"https://hearth.demo","rel":"noopener noreferrer","children":"hearth.demo"}]}]]}]
 b:["$","p",null,{"className":"site-footer__note","children":"Built on Raydium LaunchLab. Not affiliated with Raydium."}]
 c:["$","link","0",{"rel":"stylesheet","href":"/previews/pad-11/_next/static/chunks/09_vwu03fs9te.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
 d:["$","script","script-0",{"src":"/previews/pad-11/_next/static/chunks/3778zpn1krs06.js","async":true,"nonce":"$undefined"}]
@@ -31,4 +31,4 @@ f:["$","script","script-2",{"src":"/previews/pad-11/_next/static/chunks/2u5d_amw
 11:C
 19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#140e0b"}],["$","meta","3",{"name":"color-scheme","content":"dark"}]]
 17:null
-1b:[["$","title","0",{"children":"Launch a coin · Launchpad 11"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium LaunchLab. Every trade burns some of it."}]]
+1b:[["$","title","0",{"children":"Launch a coin · Hearth"}],["$","meta","1",{"name":"description","content":"Launch a coin on Raydium LaunchLab. Every trade burns some of it."}]]

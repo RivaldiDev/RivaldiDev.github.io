@@ -12,8 +12,8 @@ export function getStaticPaths() {
 
 const { pad } = Astro.props;
 ---
-<Layout title={`${pad.num} ${pad.title} | Rivaldi`}>
-  <main class="fixed inset-0 bg-[#050507]">
+<Layout title={`${pad.name}, ${pad.title} | Rivaldi`}>
+  <main class="fixed inset-0 bg-[#101010]">
     <iframe
       src={pad.previewUrl}
       title={pad.title}

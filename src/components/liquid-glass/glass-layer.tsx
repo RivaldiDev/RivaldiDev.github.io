@@ -1326,9 +1326,12 @@ export function GlassLayer({
   return (
     <>
       <GlassStyles />
+      {/* data-glass-canvas: drawn only from sources already found clean, so the snapshot of
+          other glass need not probe it (see isClean in dom-snapshot.ts). */}
       <canvas
         ref={canvasRef}
         aria-hidden
+        data-glass-canvas=""
         style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
       />
     </>

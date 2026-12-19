@@ -1,39 +1,49 @@
 /**
- * Unified full-page deep-space & Gargantua dot-matrix renderer
- * Inspired by ascii.rest/cloud-sea: circular dots only (" ·•●"),
- * 4x4 Bayer ordered dithering, pre-rendered sprite atlas, zero dependencies.
+ * Full-page deep-space backdrop with the hero black hole.
+ * Background: circular dots only (" ·•●"), 4x4 Bayer ordered dithering,
+ * pre-rendered sprite atlas, zero dependencies (after ascii.rest/cloud-sea).
  *
- * Hero: massive right-side layered black hole tilted UP-right (+0.16 rad)
- *       with back upper lensed dome, back lower arch, pitch-black event horizon,
- *       sweeping foreground elliptical accretion disk, 3 tiny orbiting planets,
- *       and a distant spiral galaxy in the upper-left void.
+ * Hero: the black hole is normally drawn by the WebGL renderer (blackhole-gl.ts)
+ *       on its own canvas. This canvas draws it only as a fallback (no WebGL2,
+ *       lost context, or ?bh=paint / ?bh=dots): a hand-tuned brightness field
+ *       (blackhole-field.ts) painted smooth, or sampled into the dot matrix.
  * Below Hero: calm, low-contrast deep-space galaxy starfield, subtle indigo
  *       Milky Way dust band, periodic shooting stars, ringed Saturn planet,
  *       and quiet crescent planet in the outer margins.
  */
 
+import {
+  HOLE_BOUNDS,
+  HOLE_SPARKLES,
+  RAMP_LUT,
+  diskCenterY,
+  diskHalfThickness,
+  holeAlpha,
+  holeField,
+} from "./blackhole-field";
+
 const PALETTE = [
-  "#040407", // 0  void
-  // Low-contrast deep space / Milky Way indigo-slate (1..5)
-  "#0d1322", // 1  deep indigo dust
-  "#151d33", // 2  faint galaxy haze
-  "#222b45", // 3  muted nebula slate
-  "#384364", // 4  soft silver-indigo
-  "#7b89ad", // 5  cool starlight
-  // Fiery Gargantua layered plasma (6..15)
-  "#4a0f06", // 6  outer crimson
-  "#7a1a0a", // 7  deep magma
-  "#b02d0f", // 8  bright scarlet-orange
-  "#dc5014", // 9  fiery orange
-  "#f27c1f", // 10 vivid tangerine
-  "#faa93b", // 11 molten amber
-  "#ffd275", // 12 bright gold
-  "#ffebb0", // 13 pale incandescent
-  "#fff7dc", // 14 near-white core
-  "#ffffff", // 15 white-hot flare
-  // Muted celestial planet tones (16..17)
-  "#5a4439", // 16 warm dusky umber
-  "#8c745f", // 17 pale ochre stone
+  "#101010", // 0  void: the page ground (Quiet Silver)
+  // Low-contrast deep space greys (1..5)
+  "#131315", // 1  deep dust
+  "#1d1d1f", // 2  faint haze
+  "#2b2b2d", // 3  muted slate
+  "#434345", // 4  soft graphite
+  "#89898b", // 5  starlight
+  // Black hole ramp in Quiet Silver greys (6..15)
+  "#18181a", // 6  near-black
+  "#2d2d2f", // 7  charcoal
+  "#4b4b4d", // 8  graphite
+  "#666668", // 9  dim grey
+  "#8d8d8f", // 10 grey
+  "#aeaeb0", // 11 silver (shared accent)
+  "#d2d2d4", // 12 light silver
+  "#e9e9eb", // 13 pale silver
+  "#f4f4f6", // 14 near-white
+  "#ffffff", // 15 white-hot
+  // Planet tones (16..17)
+  "#48484a", // 16 dark stone
+  "#78787a", // 17 pale stone
 ];
 
 const BAYER = [
@@ -100,7 +110,15 @@ interface Meteor {
   len: number;
 }
 
-export function initCosmicDots(canvas: HTMLCanvasElement): () => void {
+export interface CosmicOptions {
+  /** Draw the hero black hole on this canvas (false when the WebGL renderer owns it). */
+  drawHole: boolean;
+}
+
+export function initCosmicDots(
+  canvas: HTMLCanvasElement,
+  opts: CosmicOptions = { drawHole: true },
+): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
 
@@ -153,6 +171,8 @@ export function initCosmicDots(canvas: HTMLCanvasElement): () => void {
     cols = Math.ceil(width / cell);
     rows = Math.ceil(height / cell);
 
+    hole = null;
+    holeJob = null;
     const built = buildAtlas(cell * dpr);
     atlas = built.atlas;
     slot = built.slot;
@@ -268,159 +288,191 @@ export function initCosmicDots(canvas: HTMLCanvasElement): () => void {
     }
   };
 
-  const drawHeroBlackHole = (cx: number, cy: number, R: number, time: number) => {
-    // Tilt UP-right / DOWN-left (+) so y=0 => dy0 = -dx0*sin(+0.16), matching uploaded reference!
-    const angle = 0.16;
-    const cosA = Math.cos(angle);
-    const sinA = Math.sin(angle);
+  // Hero black hole. "smooth" paints the measured field into an offscreen image once
+  // per resize; "dots" (?bh=dots) samples the same field into the site's dot matrix.
+  const holeMode: "smooth" | "dots" =
+    new URLSearchParams(window.location.search).get("bh") === "dots" ? "dots" : "smooth";
+  let hole: { canvas: HTMLCanvasElement; x: number; top: number; w: number; h: number; born: number } | null =
+    null;
 
-    // Massive horizontal foreground accretion disk span
-    const diskRx = R * 3.75;
-    const diskRy = R * 0.54;
+  // Keep the left text column readable: the disk tip dims and fades out behind it.
+  const leftProtectAt = (px: number) => (width >= 1024 ? smooth(width * 0.3, width * 0.52, px) : 1);
 
-    // Soft glowing radial nebula halo behind black hole (keeps dot edges silky)
-    const glow = ctx.createRadialGradient(cx, cy, R * 0.75, cx, cy, R * 3.1);
-    glow.addColorStop(0, "rgba(4, 4, 7, 0.96)");
-    glow.addColorStop(0.32, "rgba(180, 62, 16, 0.18)");
-    glow.addColorStop(0.62, "rgba(38, 46, 74, 0.09)");
-    glow.addColorStop(1, "rgba(4, 4, 7, 0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, Math.max(0, cy - R * 3.1), width, R * 6.2);
+  // Painting the field costs a few hundred ms, so it is built a few columns at a
+  // time across frames (all at once under reduced motion) and faded in when done.
+  interface HoleJob {
+    cx: number;
+    R: number;
+    scale: number;
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    img: ImageData;
+    col: number;
+  }
+  let holeJob: HoleJob | null = null;
 
-    const xMin = Math.max(0, Math.floor((cx - diskRx * 1.05) / cell));
-    const xMax = Math.min(cols - 1, Math.ceil((cx + diskRx * 1.05) / cell));
-    const yMin = Math.max(0, Math.floor((cy - R * 2.35) / cell));
-    const yMax = Math.min(rows - 1, Math.ceil((cy + R * 2.1) / cell));
+  const startHoleJob = (cx: number, R: number): HoleJob | null => {
+    const scale = Math.min(dpr, 1.25);
+    const left = Math.max(-cx, HOLE_BOUNDS.left * R);
+    const right = Math.min(width - cx, HOLE_BOUNDS.right * R);
+    if (right <= left) return null;
+    const top = HOLE_BOUNDS.top * R;
+    const bottom = HOLE_BOUNDS.bottom * R;
+    const w = Math.max(1, Math.ceil((right - left) * scale));
+    const h = Math.max(1, Math.ceil((bottom - top) * scale));
+    return { cx, R, scale, left, right, top, bottom, img: new ImageData(w, h), col: 0 };
+  };
 
+  const stepHoleJob = (job: HoleJob, budgetMs: number): boolean => {
+    const { cx, R, scale, left, top, img } = job;
+    const { width: w, height: h, data } = img;
+    const t0 = performance.now();
+    while (job.col < w) {
+      const i = job.col++;
+      const sx = left + (i + 0.5) / scale;
+      const protect = leftProtectAt(cx + sx);
+      if (protect > 0.01) {
+        const x = sx / R;
+        const dim = 0.25 + 0.75 * protect;
+        for (let j = 0; j < h; j++) {
+          const y = (top + (j + 0.5) / scale) / R;
+          const I = holeField(x, y, i, j) * dim;
+          if (I < 0.012) continue;
+          const k = Math.min(255, Math.round(I * 255)) * 3;
+          const o = (j * w + i) * 4;
+          data[o] = RAMP_LUT[k];
+          data[o + 1] = RAMP_LUT[k + 1];
+          data[o + 2] = RAMP_LUT[k + 2];
+          data[o + 3] = holeAlpha(I) * protect * 255;
+        }
+      }
+      if ((i & 7) === 7 && performance.now() - t0 > budgetMs) return false;
+    }
+    return true;
+  };
+
+  const finishHoleJob = (job: HoleJob) => {
+    const c = document.createElement("canvas");
+    c.width = job.img.width;
+    c.height = job.img.height;
+    c.getContext("2d")?.putImageData(job.img, 0, 0);
+    hole = {
+      canvas: c,
+      x: job.cx + job.left,
+      top: job.top,
+      w: job.right - job.left,
+      h: job.bottom - job.top,
+      born: performance.now(),
+    };
+  };
+
+  const drawHoleDots = (cx: number, cy: number, R: number) => {
+    const xMin = Math.max(0, Math.floor((cx + HOLE_BOUNDS.left * R) / cell));
+    const xMax = Math.min(cols - 1, Math.ceil((cx + HOLE_BOUNDS.right * R) / cell));
+    const yMin = Math.max(0, Math.floor((cy + HOLE_BOUNDS.top * R) / cell));
+    const yMax = Math.min(rows - 1, Math.ceil((cy + HOLE_BOUNDS.bottom * R) / cell));
     for (let gy = yMin; gy <= yMax; gy++) {
-      const py = (gy + 0.5) * cell;
-      const dy0 = py - cy;
+      const y = ((gy + 0.5) * cell - cy) / R;
       const by = (gy & 3) * 4;
-
       for (let gx = xMin; gx <= xMax; gx++) {
         const px = (gx + 0.5) * cell;
-        const dx0 = px - cx;
-
-        // Rotate into black-hole frame (y axis slightly tilted UP-right: subtract sinA for x)
-        const x = dx0 * cosA - dy0 * sinA;
-        const y = dx0 * sinA + dy0 * cosA;
-        const r = Math.hypot(x, y);
-        const theta = Math.atan2(y, x);
-
-        // Soft fade on the far left wing so text on the left column stays razor crisp
-        const leftProtect = width >= 1024 ? smooth(width * 0.24, width * 0.48, px) : 1;
-        if (leftProtect <= 0.01) continue;
-
-        let val = 0;
-
-        // LAYER 1 & 2: Back Upper Lensed Dome (r = 0.99R .. 2.18R) & Lower Under-Arch (r = 0.99R .. 1.88R)
-        const inUpper = y < R * 0.22 && r >= R * 0.96 && r < R * 2.2;
-        const inLower = y >= R * 0.1 && r >= R * 0.96 && r < R * 1.9;
-        if (inUpper || inLower) {
-          const maxSpan = inUpper ? 1.2 : 0.88;
-          const dist = (r - R) / R; // 0 at photon rim -> maxSpan at outer edge
-          if (dist >= -0.02 && dist < maxSpan) {
-            const norm = clamp01(dist / maxSpan);
-            // Rich concentric plasma striations matching the uploaded artwork
-            const s1 = Math.sin(dist * 36 - time * 1.1 + theta * 2) * 0.5 + 0.5;
-            const s2 = Math.sin(dist * 72 + theta * 5 - time * 1.8) * 0.5 + 0.5;
-            const striations = 0.52 + 0.32 * s1 + 0.16 * s2;
-
-            // Inner white-gold lip falling smoothly to deep fiery crimson at outer dome edge
-            const radialProfile = (1 - Math.pow(norm, 1.3)) * (inUpper ? 1.0 : 0.88);
-            const innerFlare = Math.exp(-Math.pow(dist / 0.13, 1.7)) * 0.65;
-            val = Math.max(val, (radialProfile * striations + innerFlare));
-          }
-        }
-
-        // LAYER 3: Pitch-black event horizon circle occludes back arches
-        if (r < R * 0.96) {
-          val = 0;
-        }
-
-        // LAYER 4: Foreground Sweeping Elliptical Accretion Disk (rendered ON TOP of horizon & arches!)
-        // Shifted slightly down (+0.1R) so it hugs cleanly in front of the black hole waist
-        const dyDisk = y - R * 0.08;
-        const diskNorm = Math.hypot(x / diskRx, dyDisk / diskRy);
-        // Only the front half (dyDisk >= -0.14R) crosses in front of the black hole shadow
-        const crossesFront = dyDisk >= -R * 0.14 || r >= R * 0.99;
-
-        if (diskNorm >= 0.14 && diskNorm <= 1.02 && crossesFront) {
-          // Taper band smoothly at inner horizon limb and far elliptical wings
-          const bandProfile = Math.exp(-Math.pow((diskNorm - 0.5) / 0.36, 2.2));
-          const inCut = smooth(0.16, 0.25, diskNorm);
-          const outCut = 1 - smooth(0.84, 1.02, diskNorm);
-          // Fine Keplerian concentric lanes sweeping around the oval
-          const laneAngle = Math.atan2(dyDisk / diskRy, x / diskRx);
-          const lane1 = Math.sin(diskNorm * 46 - time * 1.65) * 0.5 + 0.5;
-          const lane2 = Math.sin(diskNorm * 88 + laneAngle * 2 - time * 2.2) * 0.5 + 0.5;
-          const laneTexture = 0.44 + 0.36 * lane1 + 0.2 * lane2;
-
-          // Bright incandescent flares on BOTH inner left and inner right limbs (just like uploaded art!)
-          const leftFlare = Math.exp(-Math.pow((x + R * 1.18) / (R * 0.65), 2) - Math.pow(dyDisk / (R * 0.34), 2)) * 0.85;
-          const rightFlare = Math.exp(-Math.pow((x - R * 1.24) / (R * 0.72), 2) - Math.pow(dyDisk / (R * 0.36), 2)) * 0.95;
-
-          const diskVal = Math.max(
-            bandProfile * inCut * outCut * laneTexture * 1.05,
-            leftFlare + rightFlare
-          );
-
-          // Keep a crisp thin glowing white-gold edge right along the foreground crossing lane
-          if (r < R * 0.96) {
-            const frontMask = smooth(-R * 0.14, R * 0.04, dyDisk);
-            val = Math.max(val, diskVal * frontMask * 1.08);
-          } else {
-            val = Math.max(val, diskVal);
-          }
-        }
-
-        // Sharp incandescent inner photon ring
-        const photon = Math.abs(r - R * 0.99) / (R * 0.055);
-        if (photon < 1.5 && r >= R * 0.93) {
-          val = Math.max(val, Math.exp(-photon * photon * 1.5) * 1.12);
-        }
-
-        val *= leftProtect;
-        if (val < 0.055) continue;
-
-        const dith = clamp01(val + BAYER[by + (gx & 3)] * 0.14);
+        const protect = leftProtectAt(px);
+        if (protect <= 0.01) continue;
+        const I = holeField((px - cx) / R, y, gx, gy) * protect;
+        if (I < 0.05) continue;
+        const dith = clamp01(I + BAYER[by + (gx & 3)] * 0.14);
         if (dith < 0.08) continue;
-
         const rad = dith > 0.66 ? 3 : dith > 0.32 ? 2 : 1;
-        // Map smoothly across rich Gargantua fiery crimson -> orange -> amber -> gold -> white-hot (indices 6..15)
         const col = Math.min(15, Math.max(6, Math.floor(6 + dith * 9.8)));
         stamp(col, rad, gx, gy);
       }
     }
+  };
 
-    // 3 tiny shaded orbiting planets perched along the foreground accretion ring (echoing reference image!)
-    const orbitPlanets = [
-      { ang: 2.38, pr: Math.max(8, R * 0.095), col: 16 },
-      { ang: 1.98, pr: Math.max(5.5, R * 0.068), col: 17 },
-      { ang: 0.72, pr: Math.max(4.5, R * 0.052), col: 11 },
-    ];
-    for (const p of orbitPlanets) {
-      const lx = Math.cos(p.ang) * (R * 2.55);
-      const ly = Math.sin(p.ang) * (R * 0.44) + R * 0.08;
-      // Inverse of (x = dx*cosA - dy*sinA, y = dx*sinA + dy*cosA)
-      const px = cx + lx * cosA + ly * sinA;
-      const py = cy - lx * sinA + ly * cosA;
-      if (px < -p.pr || px > width + p.pr) continue;
-      ctx.fillStyle = "#080608";
+  const drawHeroBlackHole = (cx: number, cy: number, R: number, time: number) => {
+    // Faint silver haze behind the hole, along the disk
+    ctx.save();
+    ctx.translate(cx - R * 0.6, cy + R * 0.25);
+    ctx.rotate(-0.16);
+    ctx.scale(1, 0.32);
+    const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 4.2);
+    haze.addColorStop(0, "rgba(81, 81, 81, 0.28)");
+    haze.addColorStop(0.5, "rgba(55, 55, 55, 0.09)");
+    haze.addColorStop(1, "rgba(29, 29, 29, 0)");
+    ctx.fillStyle = haze;
+    ctx.fillRect(-R * 4.2, -R * 4.2, R * 8.4, R * 8.4);
+    ctx.restore();
+
+    if (holeMode === "dots") {
+      drawHoleDots(cx, cy, R);
+    } else {
+      if (!hole && !holeJob) holeJob = startHoleJob(cx, R);
+      if (holeJob && stepHoleJob(holeJob, reduced ? Infinity : 22)) {
+        finishHoleJob(holeJob);
+        holeJob = null;
+      }
+      if (hole) {
+        ctx.globalAlpha = reduced ? 1 : Math.min(1, (performance.now() - hole.born) / 700);
+        ctx.drawImage(hole.canvas, hole.x, cy + hole.top, hole.w, hole.h);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Twinkling glints on the disk and arch
+    for (let k = 0; k < HOLE_SPARKLES.length; k++) {
+      const s = HOLE_SPARKLES[k];
+      const px = cx + s.x * R;
+      const py = cy + s.y * R;
+      const protect = leftProtectAt(px);
+      if (protect < 0.15 || px > width + 10) continue;
+      const tw = 0.65 + 0.35 * Math.sin(time * (1.3 + k * 0.37) + k * 1.7);
+      const size = Math.max(4, R * 0.075 * s.s * tw);
+      const g = ctx.createRadialGradient(px, py, 0, px, py, size);
+      g.addColorStop(0, `rgba(255, 255, 255,${0.95 * protect})`);
+      g.addColorStop(0.25, `rgba(246, 246, 246,${0.5 * protect})`);
+      g.addColorStop(1, "rgba(223, 223, 223,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(px - size, py - size, size * 2, size * 2);
+      ctx.strokeStyle = `rgba(250, 250, 250,${0.45 * tw * protect})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(px, py, p.pr, 0, Math.PI * 2);
+      ctx.moveTo(px - size * 1.7, py);
+      ctx.lineTo(px + size * 1.7, py);
+      ctx.moveTo(px, py - size * 1.1);
+      ctx.lineTo(px, py + size * 1.1);
+      ctx.stroke();
+    }
+
+    // Small planets riding just under the disk's lower rim
+    const planets = [
+      { x: -3.3, r: 0.05, col: 16 },
+      { x: -0.3, r: 0.035, col: 16 },
+      { x: 1.8, r: 0.07, col: 17 },
+    ];
+    for (const p of planets) {
+      const px = cx + p.x * R;
+      const py = cy + (diskCenterY(p.x) + diskHalfThickness(p.x) + 0.07) * R;
+      const pr = Math.max(2.5, p.r * R);
+      const protect = leftProtectAt(px);
+      if (protect < 0.15 || px > width + pr) continue;
+      ctx.globalAlpha = protect;
+      ctx.fillStyle = "#0b0b0b";
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = PALETTE[p.col];
       ctx.beginPath();
-      ctx.arc(px - p.pr * 0.25, py - p.pr * 0.25, p.pr * 0.72, 0, Math.PI * 2);
+      ctx.arc(px - pr * 0.22, py - pr * 0.22, pr * 0.74, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = 1;
     }
   };
-
   const render = (time: number) => {
     if (!atlas) return;
 
-    ctx.fillStyle = "#040407";
+    ctx.fillStyle = "#101010";
     ctx.fillRect(0, 0, width, height);
 
     // 1. Calm, very low-contrast Milky Way galaxy dust band across ALL sections
@@ -497,16 +549,16 @@ export function initCosmicDots(canvas: HTMLCanvasElement): () => void {
       }
     }
 
-    // 6. Hero Monumental Right-Side Layered Gargantua Black Hole
+    // 6. Hero black hole, right of the copy
     const isDesktop = width >= 1024;
-    const cx = isDesktop ? width * 0.73 : width * 0.56;
-    const baseCy = isDesktop ? height * 0.47 : height * 0.73;
+    const cx = isDesktop ? width * 0.7 : width * 0.56;
+    const baseCy = isDesktop ? height * 0.5 : height * 0.73;
     const cy = baseCy - scrollY * 0.78;
     const R = isDesktop
-      ? Math.min(width * 0.165, height * 0.255)
+      ? Math.min(width * 0.12, height * 0.2)
       : Math.min(width * 0.24, height * 0.18);
 
-    if (cy > -R * 2.6 && cy < height + R * 2.4) {
+    if (opts.drawHole && cy > -R * HOLE_BOUNDS.bottom && cy < height - R * HOLE_BOUNDS.top) {
       drawHeroBlackHole(cx, cy, R, time);
     }
   };

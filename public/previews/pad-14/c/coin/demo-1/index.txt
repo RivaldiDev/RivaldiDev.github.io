@@ -24,5 +24,5 @@ e:"$Sreact.suspense"
 6:["$","$L11",null,{"address":"demo-1"}]
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 8:null
-a:{"metadata":[["$","title","0",{"children":"Launchpad 15"}],["$","meta","1",{"name":"description","content":"Every coin launched on Launchpad 15, ranked live. Launch, trade and track coins on Solana."}]],"error":null,"digest":"$undefined"}
+a:{"metadata":[["$","title","0",{"children":"Gilt"}],["$","meta","1",{"name":"description","content":"Every coin launched on Gilt, ranked live. Launch, trade and track coins on Solana."}]],"error":null,"digest":"$undefined"}
 f:"$a:metadata"

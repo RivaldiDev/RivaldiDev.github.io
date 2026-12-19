@@ -177,4 +177,118 @@
     }
     return Promise.resolve(jsonRes({ ok: true, demo: true, data: [], items: [] }));
   };
+  // ---- Real market data: the sample coins become real Solana meme coins trending over 24h ----
+  var realFetch = window.fetch;
+  var marketP = null;
+  function marketReady() {
+    if (marketP) return marketP;
+    marketP = new Promise(function (resolve) {
+      function go() {
+        window.PreviewMarket.load().then(resolve, function () { resolve(null); });
+      }
+      if (window.PreviewMarket) return go();
+      var s = document.createElement("script");
+      s.src = "/previews/_market/market.js";
+      s.onload = go;
+      s.onerror = function () { resolve(null); };
+      (document.head || document.documentElement).appendChild(s);
+    }).then(function (m) {
+      if (m && m.tokens && m.tokens.length) {
+        var real = m.tokens.map(function (t, i) {
+          var trades = (t.buys24h || 0) + (t.sells24h || 0);
+          return {
+            id: "demo-" + (i + 1),
+            mint: t.address,
+            address: t.address,
+            tokenAddress: t.address,
+            name: t.name,
+            symbol: t.symbol,
+            ticker: t.symbol,
+            description: "Real coin trending on DexScreener over 24h, shown as sample data. It did not launch here.",
+            chain: "solana",
+            price: t.priceUsd,
+            priceUsd: t.priceUsd,
+            marketCap: t.marketCap,
+            marketCapUsd: t.marketCap,
+            mcap: t.marketCap,
+            volume24h: t.volume24h,
+            volume24hUsd: t.volume24h,
+            change24h: t.change24h,
+            priceChange24h: t.change24h,
+            liquidity: t.liquidityUsd,
+            holders: trades,
+            progress: 100,
+            curveProgress: 100,
+            graduated: true,
+            createdAt: t.pairCreatedAt ? Math.floor(t.pairCreatedAt / 1000) : NOW - 86400,
+            trades: trades,
+            feesEarned: 0,
+            feesSol: 0,
+            image: t.image || "",
+            logo: t.image || "",
+            verified: false,
+          };
+        });
+        DEMO_TOKENS.length = 0;
+        Array.prototype.push.apply(DEMO_TOKENS, real);
+      }
+      return m;
+    });
+    return marketP;
+  }
+  marketReady();
+
+  var QUOTE_MINTS = {
+    SOL: "So11111111111111111111111111111111111111112",
+    USDC: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    USDT: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+  };
+  function usd(n) {
+    if (!(n > 0)) return "$0";
+    var units = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    for (var i = 0; i < units.length; i++) if (n >= units[i][0]) return "$" + (n / units[i][0]).toFixed(2).replace(/\.?0+$/, "") + units[i][1];
+    return "$" + n.toFixed(n < 1 ? 4 : 2);
+  }
+  function realCoin(t) {
+    var q = t.quoteSymbol || "SOL";
+    var ch = t.change24h;
+    var parts = ["mcap " + usd(t.marketCap), "24h vol " + usd(t.volume24h)];
+    if (ch != null && isFinite(ch)) parts.push("24h " + (ch > 0 ? "+" : "") + ch.toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%");
+    return {
+      mint: t.address,
+      symbol: String(t.symbol || "").trim(),
+      name: String(t.name || "").trim(),
+      image: t.image || null,
+      pair: { mint: QUOTE_MINTS[q] || QUOTE_MINTS.SOL, symbol: q },
+      taxBps: 0,
+      progress: 100,
+      status: "graduated",
+      stats: parts.join(" \u00b7 "),
+      marketCap: t.marketCap,
+      volume24h: t.volume24h,
+      change24h: t.change24h,
+      createdAt: t.pairCreatedAt ? Math.floor(t.pairCreatedAt / 1000) : null,
+    };
+  }
+
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.indexOf("dexscreener.com") !== -1 || url.indexOf("/previews/_market/") !== -1) return origFetch(input, init);
+    var isApi = url.indexOf("/api/") !== -1 || url.indexOf("/v1/") !== -1;
+    if (!isApi) return realFetch(input, init);
+    return marketReady().then(function (m) {
+      var low = url.toLowerCase();
+      // Coin list: the real trending coins in the shape /coins reads ({ mint, pair: { mint, symbol }, status, ... }).
+      if (m && m.tokens && m.tokens.length && /\/api\/coins\/?(\?|$)/.test(low)) {
+        window.PreviewMarket.label();
+        return jsonRes({ ok: true, coins: m.tokens.map(realCoin) });
+      }
+      if (m && (low.indexOf("candle") !== -1 || low.indexOf("chart") !== -1 || low.indexOf("ohlc") !== -1)) {
+        var hit = DEMO_TOKENS.filter(function (t) { return url.indexOf(t.mint) !== -1 || url.indexOf(t.id + "/") !== -1 || url.indexOf(t.id + "?") !== -1; })[0] || DEMO_TOKENS[0];
+        var c = makeCandles(hit.priceUsd || 0.0142);
+        return jsonRes({ candles: c, data: c });
+      }
+      return realFetch(input, init);
+    });
+  };
 })();

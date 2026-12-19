@@ -1,13 +1,23 @@
-import { initCosmicDots } from "./blackhole";
+import { initCosmicDots, type CosmicOptions } from "./blackhole";
+import { initBlackHoleGL } from "./blackhole-gl";
 
 const root = document.documentElement;
 const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 if (!reduced) root.classList.add("js-ready");
 
-// 1. Unified all-section Gargantua dot-matrix renderer
+// 1. Backdrop: dot-matrix starfield, plus the hero black hole on the GPU.
+//    ?bh=paint or ?bh=dots forces the 2D black hole for comparison.
+const cosmicOpts: CosmicOptions = { drawHole: true };
+const holeCanvas = document.getElementById("hole-gl");
+if (holeCanvas instanceof HTMLCanvasElement) {
+  const forced2d = new URLSearchParams(window.location.search).has("bh");
+  const gpu = forced2d ? null : initBlackHoleGL(holeCanvas, () => (cosmicOpts.drawHole = true), document.getElementById("top"));
+  if (gpu) cosmicOpts.drawHole = false;
+  else holeCanvas.style.display = "none";
+}
 const cosmicCanvas = document.getElementById("cosmic-dots");
 if (cosmicCanvas instanceof HTMLCanvasElement) {
-  initCosmicDots(cosmicCanvas);
+  initCosmicDots(cosmicCanvas, cosmicOpts);
 }
 
 // 2. Scroll progress bar (single passive listener, rAF-throttled)

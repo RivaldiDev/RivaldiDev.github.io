@@ -18,18 +18,30 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#050507" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#101010" />
+    <!-- The 3D logo (design/logo). New file names, so browsers drop the old cached icon. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-r-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-r-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-r-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-r.png" />
   </head>
   <body class="relative min-h-dvh antialiased">
+    <!-- Backdrop canvases are left out of liquid-glass snapshots (data-glass-skip):
+         reading them back from the GPU stalled every glass panel, and because they are
+         fixed, each scroll made all glass retake its picture. -->
     <canvas
       id="cosmic-dots"
       aria-hidden="true"
+      data-glass-skip
       class="pointer-events-none fixed inset-0 -z-10 h-full w-full select-none"
     ></canvas>
-    <div class="scroll-progress" aria-hidden="true"></div>
+    <canvas
+      id="hole-gl"
+      aria-hidden="true"
+      data-glass-skip
+      class="pointer-events-none fixed inset-0 -z-10 h-full w-full select-none"
+    ></canvas>
+    <div class="scroll-progress" aria-hidden="true" data-glass-skip></div>
     <slot />
     <script>
       import "@/scripts/site.ts";
