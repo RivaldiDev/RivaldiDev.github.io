@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = "Rivaldi | Token Launchpads",
-  description = "I engineer custom token launchpads for founders and protocols. From bonding curves to live terminals, every build ships ready for real volume.",
+  title = "Rivaldi | Web3 Website & Launchpad Builder",
+  description = "I design and build websites and token launchpads for founders and protocols, from landing pages to bonding curves and live trading terminals.",
 } = Astro.props;
 ---
 <!doctype html>
@@ -19,6 +19,14 @@ const {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101010" />
+    <!-- Link previews (Telegram, X, Discord) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rivaldi" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, "https://rivaldidev.work").href} />
+    <meta property="og:image" content="https://rivaldidev.work/favicon-r-512.png" />
+    <meta name="twitter:card" content="summary" />
     <!-- The 3D logo (design/logo). New file names, so browsers drop the old cached icon. -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-r-32.png" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-r-48.png" />
