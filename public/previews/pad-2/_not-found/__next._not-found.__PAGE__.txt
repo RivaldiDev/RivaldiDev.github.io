@@ -1,0 +1,36 @@
+2:"$Sreact.fragment"
+3:"/previews/pad-2/_next/static/chunks/2rq_1rsqxn62-.js"
+4:"/previews/pad-2/_next/static/chunks/14ql2cgg2e1uu.js"
+5:"/previews/pad-2/_next/static/chunks/337hanmsxn7yd.js"
+6:"/previews/pad-2/_next/static/chunks/21wmfkfecn_5y.js"
+7:"/previews/pad-2/_next/static/chunks/42f-anwb_fk0w.js"
+8:"/previews/pad-2/_next/static/chunks/3y9_zq42_tf-p.js"
+9:"/previews/pad-2/_next/static/chunks/3f4ljxma7may9.js"
+a:"/previews/pad-2/_next/static/chunks/3kdez1y2r3da1.js"
+b:I[39756,["$3","$4","$5","$6","$7","$8","$9","$a"],"default"]
+c:I[37457,["$3","$4","$5","$6","$7","$8","$9","$a"],"default"]
+11:I[44874,["$3","$4","$5","$6","$7","$8","$9","$a"],"Star"]
+12:I[44874,["$3","$4","$5","$6","$7","$8","$9","$a"],"Sparkle"]
+13:I[41924,["$3","$4","$5","$6","$7","$8","$9","$a"],"Puffy3D"]
+14:I[49410,["$3","$4","$5","$6","$7","$8","$9","$a"],"ClayButton"]
+15:I[97367,["$3","$4","$5","$6","$7","$8","$9","$a"],"OutletBoundary"]
+16:"$Sreact.suspense"
+19:"ViewportBoundary"
+1a:I[97367,["$3","$4","$5","$6","$7","$8","$9","$a"],"$19"]
+1b:"MetadataBoundary"
+1c:I[97367,["$3","$4","$5","$6","$7","$8","$9","$a"],"$1b"]
+1d:I[27201,["$3","$4","$5","$6","$7","$8","$9","$a"],"IconMark"]
+e:X
+e:C
+f:X
+10:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","section",null,{"className":"relative mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-16 text-center sm:py-24","children":[["$","$L11",null,{"aria-hidden":"true","className":"absolute left-6 top-10 size-7 -rotate-12 text-ink sm:left-10","fill":"var(--butter)"}],["$","$L12",null,{"aria-hidden":"true","className":"absolute right-8 top-24 size-6 text-ink sm:right-14"}],["$","$L13",null,{"kind":"empty","color":"sky","size":150,"float":true}],["$","h1",null,{"className":"mt-6 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl","children":"Page not found"}],["$","div",null,{"className":"mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row","children":[["$","$L14",null,{"href":"/explore","size":"lg","arrow":true,"children":"Browse launches"}],["$","$L14",null,{"href":"/","size":"lg","variant":"secondary","children":"Back home"}]]}]]}],null,["$","$L15",null,{"children":["$","$16",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":"$@18","v":null,"s":"$f"}}]]
+1:[["children",{"s":"/_not-found","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@d","v":"$e","s":"$f"},"c":"$Q10"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L1a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$16",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Page not found on Launchpad 2"}],["$","meta","1",{"name":"description","content":"Draw your coin and launch it on Robinhood Chain."}],["$","meta","2",{"name":"application-name","content":"Launchpad 2"}],["$","meta","3",{"property":"og:title","content":"Page not found on Launchpad 2"}],["$","meta","4",{"property":"og:description","content":"Draw your coin and launch it on Robinhood Chain."}],["$","meta","5",{"property":"og:site_name","content":"Launchpad 2"}],["$","meta","6",{"property":"og:type","content":"website"}],["$","meta","7",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","8",{"name":"twitter:site","content":"@pad2dotfun"}],["$","meta","9",{"name":"twitter:creator","content":"@pad2dotfun"}],["$","meta","10",{"name":"twitter:title","content":"Page not found on Launchpad 2"}],["$","meta","11",{"name":"twitter:description","content":"Draw your coin and launch it on Robinhood Chain."}],["$","link","12",{"rel":"icon","href":"/previews/pad-2/icon.png?icon.3nkw0zs_kzall.png","sizes":"256x256","type":"image/png"}],["$","$L1d","13",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$f"}},"a":"$@1f","u":"$@20","b":"dqvwtvk17pWhPHkUBVo6c"}
+17:null
+20:true
+f:300
+f:C
+1f:0
+d:"$undefined"
+1e:"$undefined"
+18:"$undefined"

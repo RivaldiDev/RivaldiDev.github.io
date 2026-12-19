@@ -1,12 +1,19 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 ---
-<Layout title="404, halaman tidak ditemukan">
-<main>
-    <p class="num">ERROR 404</p>
-    <h1>Halaman tidak ditemukan.</h1>
-    <p>Alamat ini tidak ada, atau sudah dipindahkan.<br>
-    <span lang="en">This page doesn't exist, or it has moved.</span></p>
-    <a href="/">← Kembali ke beranda / Back home</a>
+<Layout title="404 | Page not found">
+  <main class="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-5 text-center">
+    <div class="lg-panel w-full p-10 sm:p-14">
+      <div class="font-display text-7xl font-semibold tracking-[-0.04em] text-[#fde4ba] tabular-nums sm:text-8xl">
+        404
+      </div>
+      <h1 class="type-section mt-4 text-[#fff8ee]">Page not found.</h1>
+      <p class="type-subhead mt-3">
+        Return to the main page to view all launchpad previews.
+      </p>
+      <a href="/" class="lg-btn lg-btn--primary mt-8">
+        Return Home
+      </a>
+    </div>
   </main>
 </Layout>

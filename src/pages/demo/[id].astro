@@ -1,0 +1,24 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import DemoDock from "@/components/DemoDock.astro";
+import { LAUNCHPADS } from "@/data/launchpads";
+
+export function getStaticPaths() {
+  return LAUNCHPADS.map((pad) => ({
+    params: { id: pad.id },
+    props: { pad },
+  }));
+}
+
+const { pad } = Astro.props;
+---
+<Layout title={`${pad.num} ${pad.title} | Rivaldi`}>
+  <main class="fixed inset-0 bg-[#050507]">
+    <iframe
+      src={pad.previewUrl}
+      title={pad.title}
+      class="h-full w-full border-0 bg-black"
+    ></iframe>
+  </main>
+  <DemoDock currentId={pad.id} />
+</Layout>

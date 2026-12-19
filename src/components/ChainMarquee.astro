@@ -1,0 +1,30 @@
+---
+import { CHAIN_LOGOS } from "@/data/launchpads";
+const looped = [...CHAIN_LOGOS, ...CHAIN_LOGOS, ...CHAIN_LOGOS, ...CHAIN_LOGOS];
+---
+<section id="networks" class="relative py-20 sm:py-28" data-reveal>
+  <div class="mx-auto max-w-6xl px-5">
+    <h2 class="type-section text-center text-[#fff8ee]">Supported Networks</h2>
+  </div>
+
+  <div class="chain-marquee-wrap mt-12 py-4 sm:mt-14">
+    <div class="chain-marquee-track">
+      {looped.map((chain) => (
+        <div class="flex shrink-0 items-center gap-3.5 opacity-85 transition-opacity hover:opacity-100">
+          <img
+            src={chain.icon}
+            alt={chain.name}
+            width="36"
+            height="36"
+            loading="lazy"
+            decoding="async"
+            class="size-8 shrink-0 sm:size-9"
+          />
+          <span class="font-display text-lg font-medium tracking-[-0.02em] text-[#e4e4e7] whitespace-nowrap sm:text-2xl">
+            {chain.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

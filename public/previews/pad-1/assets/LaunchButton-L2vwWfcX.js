@@ -1,0 +1,1 @@
+import{h as e,n as t}from"./react-q-ZzhYZY.js";import{t as n}from"./button-C66r0_xD.js";import{H as r}from"./index-BvfoMZp0.js";var i=e();function a({size:e=`default`,className:a}){return(0,i.jsx)(n,{asChild:!0,size:e,className:a,children:(0,i.jsxs)(t,{to:`/launch`,children:[(0,i.jsx)(r,{"data-icon":`inline-start`}),`Launch a coin`]})})}export{a as t};

@@ -1,23 +1,19 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import Nav from "@/components/Nav.astro";
+import GlassNavIsland from "@/components/GlassNavIsland";
 import Hero from "@/components/Hero.astro";
-import About from "@/components/About.astro";
-import CV from "@/components/CV.astro";
-import Projects from "@/components/Projects.astro";
-import Terminal from "@/components/Terminal.astro";
-import Contact from "@/components/Contact.astro";
+import ChainMarquee from "@/components/ChainMarquee.astro";
+import LaunchpadShowcaseIsland from "@/components/LaunchpadShowcaseIsland";
+import ContactGlassIsland from "@/components/ContactGlassIsland";
 import Footer from "@/components/Footer.astro";
-import Palette from "@/components/Palette.astro";
 ---
 <Layout>
-  <Nav />
+  <GlassNavIsland client:load />
   <Hero />
-  <About />
-  <CV />
-  <Projects />
-  <Terminal />
-  <Contact />
+  <ChainMarquee />
+  <main>
+    <LaunchpadShowcaseIsland client:visible />
+    <ContactGlassIsland client:visible />
+  </main>
   <Footer />
-  <Palette />
 </Layout>

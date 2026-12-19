@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300">
+  <rect width="900" height="300" fill="#183326"/>
+  <rect y="210" width="900" height="90" fill="#21422f"/>
+  <rect x="560" y="0" width="340" height="300" fill="#1e3c2c"/>
+  <g transform="rotate(-18 330 150)">
+    <rect x="230" y="40" width="200" height="230" rx="100" fill="#6fae4f"/>
+    <rect x="262" y="70" width="38" height="18" rx="9" fill="#8cc96a"/>
+    <rect x="352" y="120" width="38" height="18" rx="9" fill="#8cc96a"/>
+    <rect x="280" y="190" width="38" height="18" rx="9" fill="#8cc96a"/>
+    <rect x="252" y="96" width="156" height="40" rx="12" fill="#9aa3ad"/>
+    <rect x="300" y="108" width="60" height="14" rx="7" fill="#183326"/>
+  </g>
+  <g transform="translate(660 70)">
+    <path d="M70 0 L140 26 L140 92 C140 136 110 162 70 178 C30 162 0 136 0 92 L0 26 Z" fill="#d9c27a"/>
+    <path d="M70 22 L118 40 L118 92 C118 122 98 142 70 154 C42 142 22 122 22 92 L22 40 Z" fill="#b0453b"/>
+    <rect x="62" y="44" width="16" height="92" rx="4" fill="#d9c27a"/>
+    <rect x="34" y="80" width="72" height="16" rx="4" fill="#d9c27a"/>
+  </g>
+</svg>

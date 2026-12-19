@@ -1,22 +1,29 @@
 ---
-import HeroStars from "@/components/islands/HeroStars";
-import RoleTyping from "@/components/islands/RoleTyping";
+import HeroGlassControls from "@/components/HeroGlassControls";
+import HeroGlassMetrics from "@/components/HeroGlassMetrics";
 ---
-<header class="hero" id="top">
-    <HeroStars client:idle />
-    <p class="eyebrow mono reveal" data-i18n="hero.eyebrow">Portofolio</p>
-    <h1 class="hero__title reveal" data-i18n="hero.title">Membangun web baru,<br>bersama <em>agen AI</em>.</h1>
-    <p class="hero__role mono reveal"><RoleTyping client:load /></p>
-    <p class="hero__lead reveal" data-i18n="hero.lead">
-      Saya <strong>Rivaldi</strong>, developer dari Indonesia. Saya membangun dasbor onchain, alat berbasis AI, dan eksperimen web3, lalu merilisnya dengan cepat dan rapi.
-    
-    </p>
-    <div class="hero__cta reveal">
-      <a class="link-btn" href="#projects" data-i18n="hero.cta1">Lihat proyek ↓</a>
-      <a class="link-btn link-btn--dim" href="#terminal" data-i18n="hero.cta2">Buka terminal →</a>
-    </div>
-  </header>
+<header id="top" class="relative flex min-h-[94svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32">
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-5">
+    <div class="max-w-xl text-left">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-12 -left-10 -z-10 h-[420px] w-[min(96vw,640px)] rounded-full blur-3xl"
+        style="background: radial-gradient(ellipse at center, rgba(4,4,7,0.82) 0%, rgba(4,4,7,0.5) 55%, rgba(4,4,7,0) 85%);"
+      ></div>
 
-<div class="ascii-band reveal">
-    <canvas id="ascii" aria-hidden="true"></canvas>
+      <h1 class="type-hero text-[#fff9f0]" style="text-shadow: 0 8px 36px rgba(0,0,0,0.92);">
+        Token Launchpads
+      </h1>
+
+      <p class="type-subhead mt-5 max-w-lg text-[#e0dcd6]" style="text-shadow: 0 4px 20px rgba(0,0,0,0.95);">
+        I engineer custom token launchpads for founders and protocols. From bonding curves to live terminals, every build ships ready for real volume.
+      </p>
+
+      <HeroGlassControls client:load />
+
+      <div class="mt-10 max-w-lg">
+        <HeroGlassMetrics client:load />
+      </div>
+    </div>
   </div>
+</header>

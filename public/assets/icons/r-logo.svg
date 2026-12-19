@@ -1,0 +1,29 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rivaldi">
+  <defs>
+    <linearGradient id="r-gold" x1="12" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff8ee"/>
+      <stop offset="0.48" stop-color="#f8c883"/>
+      <stop offset="1" stop-color="#c65f1e"/>
+    </linearGradient>
+    <linearGradient id="r-rim" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff5e6" stop-opacity="0.72"/>
+      <stop offset="0.55" stop-color="#f2a854" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#c65f1e" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#09080a" fill-opacity="0.92"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" stroke="url(#r-rim)" stroke-width="1.5"/>
+  <!-- Sculpted high-contrast serif/architectural R monogram -->
+  <path
+    d="M19 48.5V16.5C19 15.67 19.67 15 20.5 15H33.2C41.1 15 46.2 19.2 46.2 25.9C46.2 31.1 42.9 35.1 37.6 36.2L47.3 48.3C47.7 48.8 47.35 49.5 46.7 49.5H40.4C39.9 49.5 39.44 49.26 39.14 48.86L30.8 37.1H25.8V48.5C25.8 49.05 25.35 49.5 24.8 49.5H20C19.45 49.5 19 49.05 19 48.5ZM25.8 31.2H32.9C37.1 31.2 39.3 29.3 39.3 25.9C39.3 22.6 37.1 20.8 32.9 20.8H25.8V31.2Z"
+    fill="url(#r-gold)"
+  />
+  <!-- Subtle orbital ring accent echoing Gargantua -->
+  <path
+    d="M11 40.5C22.5 36.2 41.5 27.6 53.5 18.8"
+    stroke="#fff5e2"
+    stroke-opacity="0.22"
+    stroke-width="1.2"
+    stroke-linecap="round"
+  />
+</svg>

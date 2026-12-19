@@ -1,0 +1,8 @@
+:HL["/previews/pad-5/_next/static/chunks/384v23immqm4z.css","style"]
+:HL["/previews/pad-5/_next/static/chunks/01jw1msdm_9oj.css","style"]
+:HL["/previews/pad-5/_next/static/media/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/previews/pad-5/_next/static/chunks/42gk4hp-rcqhd.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap","style"]
+:HL["/previews/pad-5/brand/puffer-96.webp","image",{"imageSrcSet":"/previews/pad-5/brand/puffer-96.webp 96w, /brand/puffer-256.webp 256w","imageSizes":"36px"}]
+:HL["/previews/pad-5/brand/fry-640.webp","image",{"imageSrcSet":"/previews/pad-5/brand/fry-640.webp 640w","imageSizes":"156px"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":4112,"slots":{"children":{"name":"docs","param":null,"prefetchHints":4160,"slots":{"children":{"name":"slug","param":{"type":"d","key":"fee-modes","siblings":[]},"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}}}},"staleTime":300,"buildId":"dNFP3o8-W4X2ERgf9gvT_"}

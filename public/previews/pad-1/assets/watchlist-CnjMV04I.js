@@ -1,0 +1,1 @@
+import{a as e}from"./rolldown-runtime-B0Z9INg1.js";import{g as t}from"./react-q-ZzhYZY.js";import{x as n}from"./brand-6CejH5Og.js";var r=e(t(),1);function i(){let[e,t]=n(`watchlist`,[]);return{tokens:e,has:t=>e.includes(t),toggle:(0,r.useCallback)(e=>t(t=>t.includes(e)?t.filter(t=>t!==e):[e,...t]),[t])}}export{i as t};
