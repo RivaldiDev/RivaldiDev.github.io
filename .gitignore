@@ -6,3 +6,6 @@ dist/
 design/logo/frames-*/
 design/logo/*.mp4
 design/logo/*.webm
+
+# Build output: refreshed on every build (scripts/fetch-trending.mjs)
+public/previews/_market/trending.json

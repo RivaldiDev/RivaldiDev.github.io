@@ -7,11 +7,13 @@
 // Runs before `astro build`. A failed fetch keeps the previous snapshot and never fails the build.
 // The previews refresh these numbers live in the browser (public/previews/_market/market.js).
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/previews/_market/trending.json");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const OUT = resolve(HERE, "../public/previews/_market/trending.json");
+const SEED = resolve(HERE, "trending-seed.json");
 const SOL = "So11111111111111111111111111111111111111112";
 const NOT_MEMES = new Set([
   SOL,
@@ -118,6 +120,15 @@ async function main() {
 }
 
 main().catch(async (e) => {
-  const kept = await readFile(OUT, "utf8").then(() => "kept the previous snapshot", () => "no snapshot yet");
+  // trending.json is build output (gitignored). On a fresh checkout with no network, fall back
+  // to the committed seed so the previews still have coins to show.
+  const kept = await readFile(OUT, "utf8").then(
+    () => "kept the previous snapshot",
+    async () => {
+      await mkdir(dirname(OUT), { recursive: true });
+      await copyFile(SEED, OUT);
+      return "used the committed seed";
+    }
+  );
   console.warn(`[trending] ${e.message}; ${kept}`);
 });
