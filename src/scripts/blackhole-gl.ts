@@ -512,8 +512,18 @@ export function initBlackHoleGL(
   let fast = 0;
   let lastScroll = 0;
   let lastResize = 0;
+  // Frame rates measured while the page is still loading are not the GPU's real speed: they
+  // dropped the resolution on cold visits, and it took many seconds to climb back. Measure only
+  // once the loading screen has gone and the page has settled.
+  const w = window as Window & { siteReady?: () => boolean };
+  let adaptFrom = w.siteReady && !w.siteReady() ? Infinity : performance.now() + 1500;
+  if (adaptFrom === Infinity) {
+    window.addEventListener("site:ready", () => (adaptFrom = performance.now() + 1500), { once: true });
+  }
+  let announced = false;
+
   const adapt = (now: number, cy: number) => {
-    if (now - lastScroll < 600 || cy < vh * 0.15 || cy > vh * 0.9 || now - lastResize < 3000) {
+    if (now < adaptFrom || now - lastScroll < 600 || cy < vh * 0.15 || cy > vh * 0.9 || now - lastResize < 3000) {
       winStart = 0;
       return;
     }
@@ -568,6 +578,10 @@ export function initBlackHoleGL(
     settle(now, dt);
     const cy = draw();
     if (cy !== null) adapt(now, cy);
+    if (!announced) {
+      announced = true;
+      window.dispatchEvent(new Event("bh:frame"));
+    }
     else winStart = 0;
   };
 

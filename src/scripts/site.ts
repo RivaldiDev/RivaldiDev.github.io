@@ -14,6 +14,10 @@ if (holeCanvas instanceof HTMLCanvasElement) {
   const gpu = forced2d ? null : initBlackHoleGL(holeCanvas, () => (cosmicOpts.drawHole = true), document.getElementById("top"));
   if (gpu) cosmicOpts.drawHole = false;
   else holeCanvas.style.display = "none";
+  // The loading screen waits for the hole's first frame; without the GPU hole there is none.
+  if (!gpu || reduced) requestAnimationFrame(() => window.dispatchEvent(new Event("bh:frame")));
+} else {
+  window.dispatchEvent(new Event("bh:frame"));
 }
 const cosmicCanvas = document.getElementById("cosmic-dots");
 if (cosmicCanvas instanceof HTMLCanvasElement) {
@@ -59,5 +63,16 @@ if (reduced || !("IntersectionObserver" in window)) {
     },
     { rootMargin: "0px 0px -40px 0px", threshold: 0.04 }
   );
-  revealEls.forEach((el) => io.observe(el));
+  // Reveal only once the loading screen is gone, so the entrance is seen.
+  const start = () => revealEls.forEach((el) => io.observe(el));
+  const w = window as Window & { siteReady?: () => boolean };
+  if (!w.siteReady || w.siteReady()) start();
+  else window.addEventListener("site:ready", start, { once: true });
+}
+
+// 4. Service worker: keeps code and images cached between visits (public/sw.js).
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
 }

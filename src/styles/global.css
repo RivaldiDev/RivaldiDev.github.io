@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
+@source not "../../public";
+@source not "../../design";
+@source not "../../scripts";
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
@@ -184,6 +187,12 @@
 .pad-marquee-row:hover .pad-marquee-track,
 .pad-marquee-row:focus-within .pad-marquee-track { animation-play-state: paused; }
 .pad-marquee-card { width: clamp(250px, 30vw, 440px); flex-shrink: 0; }
+/* Driven by script (LaunchpadShowcaseIsland): drift, drag, swipe and fling. */
+.pad-marquee-track.is-js { animation: none; }
+.pad-marquee-row:has(.is-js) { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pad-marquee-row.is-dragging { cursor: grabbing; }
+.pad-marquee-row.is-dragging .pad-marquee-card button { cursor: grabbing; }
+.pad-marquee-row.is-dragging img { transform: none !important; }
 
 /* ---------- Running Chain Network Marquee ---------- */
 .chain-marquee-wrap {

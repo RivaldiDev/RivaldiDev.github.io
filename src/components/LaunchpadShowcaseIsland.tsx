@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LAUNCHPADS, type LaunchpadItem } from "@/data/launchpads";
 
 /** Marquee: two rows drifting opposite ways, the bright and dark builds mixed. */
@@ -8,11 +8,185 @@ const MARQUEE_ROWS = [
 ];
 const byId = (id: string) => LAUNCHPADS.find((p) => p.id === id)!;
 
+/** Seconds one copy of a row takes to pass by on its own. */
+const LOOP_SECONDS = [80, 72];
+
+/**
+ * Drives a row: it drifts on its own, and can be dragged or swiped by hand (or scrolled sideways
+ * on a trackpad). Let go and a fling carries on, then eases back into the drift. Hovering with a
+ * mouse slows it to a stop so a card can be read. Reduced motion leaves it to the CSS (a still row
+ * that scrolls natively).
+ */
+function useMarquee(rowRef: React.RefObject<HTMLDivElement | null>, trackRef: React.RefObject<HTMLDivElement | null>, dir: 1 | -1, seconds: number) {
+  useEffect(() => {
+    const row = rowRef.current;
+    const track = trackRef.current;
+    if (!row || !track) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    track.classList.add("is-js");
+
+    let half = track.scrollWidth / 2; // width of one copy of the cards
+    let x = dir === 1 ? -half * 0.35 : 0;
+    let v = 0; // px per second; starts still and eases into the drift
+    let hovered = false;
+    let focused = false;
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+    // Dragging
+    let pid: number | null = null;
+    let startX = 0;
+    let startOffset = 0;
+    let dragging = false;
+    let samples: { t: number; x: number }[] = [];
+    let suppressClick = false;
+
+    const wrap = () => {
+      if (half <= 0) return;
+      x = ((x % half) + half) % half - half; // keep within (-half, 0]
+    };
+    const paint = () => {
+      wrap();
+      track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    };
+    const drift = () => (hovered || focused ? 0 : (-dir * half) / seconds);
+
+    const frame = (now: number) => {
+      raf = 0;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      if (!dragging) {
+        // Ease toward the drift: a fling slows down, a stop speeds back up.
+        v += (drift() - v) * (1 - Math.exp(-dt * 2.2));
+        x += v * dt;
+        paint();
+      }
+      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+    const run = () => {
+      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      pid = e.pointerId;
+      startX = e.clientX;
+      startOffset = x;
+      dragging = false;
+      samples = [{ t: e.timeStamp, x: e.clientX }];
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerId !== pid) return;
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 6) return;
+        dragging = true;
+        row.setPointerCapture(e.pointerId);
+        row.classList.add("is-dragging");
+      }
+      x = startOffset + dx;
+      paint();
+      samples.push({ t: e.timeStamp, x: e.clientX });
+      while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      if (!dragging) return;
+      dragging = false;
+      suppressClick = true; // the release is not a click on a card
+      setTimeout(() => (suppressClick = false), 0);
+      row.classList.remove("is-dragging");
+      const a = samples[0];
+      const b = samples[samples.length - 1];
+      const dt = (b.t - a.t) / 1000;
+      v = dt > 0 && e.type === "pointerup" ? Math.max(-4000, Math.min(4000, (b.x - a.x) / dt)) : 0;
+      last = 0;
+      run();
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!suppressClick) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const onWheel = (e: WheelEvent) => {
+      // Sideways trackpad swipes move the row; vertical wheels still scroll the page.
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      x -= e.deltaX;
+      v = 0;
+      paint();
+    };
+    const onEnter = (e: PointerEvent) => { if (e.pointerType === "mouse") hovered = true; };
+    const onLeave = () => { hovered = false; };
+    const onFocusIn = (e: FocusEvent) => {
+      // Only keyboard focus holds the row still: a mouse press focuses the card too.
+      if (!(e.target as HTMLElement).matches(":focus-visible")) return;
+      focused = true;
+      row.scrollLeft = 0; // the browser scrolls the row to show focus; the transform does that here
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".pad-marquee-card");
+      if (card) {
+        x = -card.offsetLeft + row.clientWidth * 0.08;
+        v = 0;
+        paint();
+      }
+    };
+    const onFocusOut = () => { focused = false; };
+    const onVis = () => run();
+
+    row.addEventListener("pointerdown", onDown);
+    row.addEventListener("pointermove", onMove);
+    row.addEventListener("pointerup", onUp);
+    row.addEventListener("pointercancel", onUp);
+    row.addEventListener("click", onClick, true);
+    row.addEventListener("wheel", onWheel, { passive: false });
+    row.addEventListener("pointerenter", onEnter);
+    row.addEventListener("pointerleave", onLeave);
+    row.addEventListener("focusin", onFocusIn);
+    row.addEventListener("focusout", onFocusOut);
+    document.addEventListener("visibilitychange", onVis);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      run();
+    });
+    io.observe(row);
+    const ro = new ResizeObserver(() => {
+      half = track.scrollWidth / 2;
+      paint();
+    });
+    ro.observe(track);
+    paint();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      row.removeEventListener("pointerdown", onDown);
+      row.removeEventListener("pointermove", onMove);
+      row.removeEventListener("pointerup", onUp);
+      row.removeEventListener("pointercancel", onUp);
+      row.removeEventListener("click", onClick, true);
+      row.removeEventListener("wheel", onWheel);
+      row.removeEventListener("pointerenter", onEnter);
+      row.removeEventListener("pointerleave", onLeave);
+      row.removeEventListener("focusin", onFocusIn);
+      row.removeEventListener("focusout", onFocusOut);
+      track.classList.remove("is-js");
+      track.style.transform = "";
+    };
+  }, [rowRef, trackRef, dir, seconds]);
+}
+
 function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean; onOpen: (id: string) => void }) {
   const items = ids.map(byId);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  useMarquee(rowRef, trackRef, reverse ? -1 : 1, LOOP_SECONDS[reverse ? 1 : 0]);
   return (
-    <div className="pad-marquee-row">
-      <div className={`pad-marquee-track ${reverse ? "is-reverse" : ""}`}>
+    <div ref={rowRef} className="pad-marquee-row">
+      <div ref={trackRef} className={`pad-marquee-track ${reverse ? "is-reverse" : ""}`}>
         {[...items, ...items].map((pad, i) => {
           const clone = i >= items.length;
           return (
@@ -31,6 +205,7 @@ function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean
                   height={600}
                   loading="lazy"
                   decoding="async"
+                  draggable={false}
                   className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               </button>
