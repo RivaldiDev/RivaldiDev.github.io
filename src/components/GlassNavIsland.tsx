@@ -15,11 +15,12 @@ const NAV_OPTIONS = [
 type SectionId = (typeof NAV_OPTIONS)[number]["value"];
 
 /**
- * The 3D logo (design/logo): its still frame, then its looping video once that plays.
- * The video is VP9 with transparency, which Safari draws on black, so Safari and
+ * The wordmark: the Graphite foil R leading a small-caps IVALDI (design/logo/r-shaders.html,
+ * built by design/logo/make_wordmark_assets.py). Its still, then its looping light sweep once
+ * that plays. The video is VP9 with transparency, which Safari draws on black, so Safari and
  * reduced-motion visitors keep the still.
  */
-function NavLogo() {
+function NavWordmark() {
   const [animate, setAnimate] = useState(false);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
@@ -27,13 +28,14 @@ function NavLogo() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setAnimate(!safari && !calm);
   }, []);
+  // 302 x 96 files shown at the nav's 32 px height.
   return (
-    <span className="relative block size-8 shrink-0">
-      <img src="/assets/logo/r-still.png" alt="R" width={32} height={32} className="size-full" />
+    <span className="relative block h-8 w-[100.67px] shrink-0">
+      <img src="/assets/logo/rivaldi-foil.png" alt="Rivaldi" width={101} height={32} className="size-full" />
       {animate && (
         <video
-          src="/assets/logo/r-loop.webm"
-          width={32}
+          src="/assets/logo/rivaldi-foil-loop.webm"
+          width={101}
           height={32}
           muted
           loop
@@ -91,10 +93,9 @@ export default function GlassNavIsland() {
       >
         <a
           href="#top"
-          className="relative z-10 flex items-center gap-2.5 pl-1 text-[15px] font-semibold tracking-[-0.02em] text-[#f5f5f5]"
+          className="relative z-10 flex items-center pl-2"
         >
-          <NavLogo />
-          <span className="hidden sm:inline">Rivaldi</span>
+          <NavWordmark />
         </a>
 
         <div className="relative z-10 hidden md:block">

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modular R: colour shaders</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0b0b; color: #e6e6e6; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif; }
+  header { display: flex; row-gap: 10px; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; padding: 28px clamp(16px, 4vw, 48px) 8px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .controls button { background: #1a1a1a; color: #a5a5a5; border: 1px solid #2a2a2a; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: #e6e6e6; color: #101010; border-color: #e6e6e6; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; padding: 16px clamp(16px, 4vw, 48px) 48px; }
+  figure { margin: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 18px; background: #101010; }
+  figcaption { display: flex; justify-content: space-between; margin-top: 10px; padding: 0 4px; }
+  figcaption b { font-weight: 600; white-space: nowrap; }
+  figcaption { gap: 12px; }
+  figcaption span { color: #7d7d7d; font-size: 13px; text-align: right; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Modular R: colour shaders</h1>
+  <div class="controls" role="group" aria-label="Cell shape">
+    <button type="button" data-shape="0" aria-pressed="true">Dots</button>
+    <button type="button" data-shape="1" aria-pressed="false">Squares</button>
+  </div>
+  <div class="controls" role="group" aria-label="Cell sizes">
+    <button type="button" data-sizing="0" aria-pressed="false">Random</button>
+    <button type="button" data-sizing="1" aria-pressed="false">Gradient</button>
+    <button type="button" data-sizing="2" aria-pressed="true">Gradient + random</button>
+    <button type="button" id="shuffle" aria-pressed="false" title="A new random arrangement of cell sizes">Shuffle sizes</button>
+  </div>
+</header>
+<main id="tiles"></main>
+<script>
+// The R from design/logo/r_modular.py: 10 x 12 cells, a 2-cell stroke.
+const R_MAP = [
+  "XXXXXXX...",
+  "XXXXXXXX..",
+  "XX....XXX.",
+  "XX.....XX.",
+  "XX.....XX.",
+  "XX....XXX.",
+  "XXXXXXXX..",
+  "XXXXXXX...",
+  "XX..XXX...",
+  "XX...XXX..",
+  "XX....XXX.",
+  "XX.....XXX",
+];
+
+// The wordmark: the R, then "ivaldi" in thinner, shorter cells, so the R leads.
+// Each letter: rows of X and dots, and the row it starts on (the R's rows are 0 to 11).
+const LETTERS = {
+  lower: [
+    { top: 3, rows: ["X", ".", "X", "X", "X", "X", "X", "X", "X"] },                      // i
+    { top: 5, rows: ["X...X", "X...X", "X...X", "X...X", ".X.X.", ".X.X.", "..X.."] },    // v
+    { top: 5, rows: [".XXX.", "....X", ".XXXX", "X...X", "X...X", "X..XX", ".XX.X"] },    // a
+    { top: 0, rows: Array(12).fill("X") },                                                 // l
+    { top: 0, rows: ["....X", "....X", "....X", "....X", "....X", ".XXXX", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXXX"] }, // d
+    { top: 3, rows: ["X", ".", "X", "X", "X", "X", "X", "X", "X"] },                      // i
+  ],
+  caps: [
+    { rows: ["X", "X", "X", "X", "X", "X", "X"] },                                         // I
+    { rows: ["X...X", "X...X", "X...X", "X...X", ".X.X.", ".X.X.", "..X.."] },            // V
+    { rows: [".XXX.", "X...X", "X...X", "XXXXX", "X...X", "X...X", "X...X"] },            // A
+    { rows: ["X...", "X...", "X...", "X...", "X...", "X...", "XXXX"] },                    // L
+    { rows: ["XXXX.", "X...X", "X...X", "X...X", "X...X", "X...X", "XXXX."] },            // D
+    { rows: ["X", "X", "X", "X", "X", "X", "X"] },                                         // I
+  ],
+};
+/** The R map followed by letters; capsTop places small caps (5: on the baseline, 3: centred). */
+function wordMap(kind) {
+  const set = kind === "lower" ? LETTERS.lower : LETTERS.caps;
+  const capsTop = kind === "centre" ? 3 : 5;
+  const grid = R_MAP.map((r) => [...r]);
+  const put = (letter, x) => {
+    const top = letter.top ?? capsTop;
+    const w = letter.rows[0].length;
+    for (let r = 0; r < 12; r++) for (let c = 0; c < w; c++) grid[r].push(".");
+    letter.rows.forEach((row, i) => [...row].forEach((ch, c) => { if (ch === "X") grid[top + i][x + c] = "X"; }));
+    return x + w;
+  };
+  let x = 10;
+  const gap = (n) => { for (let r = 0; r < 12; r++) for (let c = 0; c < n; c++) grid[r].push("."); x += n; };
+  gap(2);
+  set.forEach((letter, i) => { if (i) gap(1); x = put(letter, x); });
+  return grid.map((r) => r.join(""));
+}
+
+const LOOKS = [
+  { name: "Polished", note: "sized cells, brushed graphite", id: 15 },
+  { name: "Polished, raised", note: "as raised blocks", id: 16 },
+  { name: "Polished, deep", note: "extruded into one letter", id: 17 },
+  { name: "Rounded", note: "sized cells, matte graphite", id: 12 },
+  { name: "Rounded, raised", note: "as raised blocks", id: 13 },
+  { name: "Rounded, deep", note: "extruded into one letter", id: 14 },
+  { name: "Extruded matte", note: "raised graphite blocks, fine grain", id: 9 },
+  { name: "Deep extrusion", note: "the walls join into one solid letter", id: 10 },
+  { name: "Extruded, soft light", note: "a broad light passing slowly over", id: 11 },
+  { name: "Graphite", note: "matte pencil lead, fine grain", id: 6 },
+  { name: "Polished graphite", note: "brushed metal, a slow highlight", id: 7 },
+  { name: "Graphite foil", note: "polished, with a faint oil-slick sheen", id: 8 },
+  { name: "Aurora", note: "green, teal, violet bands", id: 0 },
+  { name: "Holographic", note: "foil that shifts with angle", id: 1 },
+  { name: "Molten", note: "slow flowing heat", id: 2 },
+  { name: "Accretion", note: "the black hole's warm disk", id: 3 },
+  { name: "Plasma", note: "magenta, violet, cyan", id: 4 },
+  { name: "Chrome sheen", note: "silver with a spectral sweep", id: 5 },
+];
+
+const VERT = `#version 300 es
+in vec2 p; out vec2 uv;
+void main() { uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 o;
+uniform sampler2D map;   // 1 where the R has a cell
+uniform float t;
+uniform int look;
+uniform int shape;       // 0 dots, 1 rounded squares
+uniform float seed;      // which random arrangement of cell sizes
+uniform int sizing;      // 0 random, 1 gradient, 2 gradient + random
+uniform float litR;      // half-size of a lit cell (0.42 leaves gaps; 0.5 closes them)
+uniform float unlitAmt;  // how much of the faint unlit dots to show
+uniform float res;       // canvas width in pixels, for edge smoothing
+uniform float clearBg;   // 1: only the lit cells, on a transparent background
+uniform float lift;      // brightens the lower rows (graphite darkens toward the bottom)
+uniform vec2 GRID;       // the map's size in cells (10 x 12 for the R)
+uniform vec2 view;       // the canvas in pixels
+const float PAD = 1.0;   // a ring of unlit cells around the R
+
+vec3 pal(float x, vec3 a, vec3 b, vec3 c, vec3 d) { return a + b * cos(6.28318 * (c * x + d)); }
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.02; a *= 0.5; } return v; }
+// Three colours in a loop: x = 0 is a, 1/3 is b, 2/3 is c, 1 is a again.
+vec3 loop3(float x, vec3 a, vec3 b, vec3 c) {
+  x = fract(x) * 3.0;
+  vec3 m = x < 1.0 ? mix(a, b, smoothstep(0.0, 1.0, x)) : x < 2.0 ? mix(b, c, smoothstep(0.0, 1.0, x - 1.0)) : mix(c, a, smoothstep(0.0, 1.0, x - 2.0));
+  return m;
+}
+
+// The colour of the R at point q (0..1 over the letter).
+vec3 shade(vec2 q, vec2 cell) {
+  float T = t;
+  if (look >= 6) { // Graphite family
+    vec2 px = gl_FragCoord.xy;
+    float grain = hash(floor(px)) - 0.5;                                  // fine pencil grain
+    float brush = noise(vec2(dot(q, vec2(0.8, 0.6)) * 170.0, dot(q, vec2(-0.6, 0.8)) * 4.0)) - 0.5; // streaks along the diagonal
+    float cloud = fbm(q * 3.5 + 7.0);
+    if (look == 6) {
+      vec3 c = mix(vec3(0.26, 0.27, 0.3), vec3(0.44, 0.46, 0.5), cloud);
+      float lightPass = 0.5 + 0.5 * sin((q.x - q.y) * 2.2 - T * 0.4);  // a slow, soft change of light
+      c *= 0.82 + 0.3 * lightPass;
+      return c + grain * 0.045 + brush * 0.02;
+    }
+    // Polished: lighter at the top, a cool sheen, and a specular band crossing every few seconds.
+    vec3 c = mix(vec3(0.48, 0.51, 0.55), vec3(0.25, 0.26, 0.29), smoothstep(0.0, 1.0, q.y));
+    c += brush * 0.035 + grain * 0.02 + (cloud - 0.5) * 0.06;
+    float band = (q.x * 0.75 - q.y * 0.65) - (mod(T * 0.28, 2.6) - 1.0);
+    float k = exp(-band * band * 34.0);
+    vec3 spec = vec3(0.86, 0.9, 0.95);
+    if (look == 8) spec = mix(spec, pal(band * 2.2 + 0.1, vec3(0.6), vec3(0.35), vec3(1.0), vec3(0.0, 0.33, 0.67)), 0.45);
+    return c + spec * k * 0.75;
+  }
+  if (look == 0) { // Aurora
+    float b = q.y * 0.9 + 0.18 * sin(q.x * 4.0 + T * 0.9) + 0.1 * sin(q.x * 9.0 - T * 1.3) - T * 0.08;
+    return loop3(b * 0.8, vec3(0.38, 1.0, 0.62), vec3(0.12, 0.82, 0.86), vec3(0.52, 0.34, 1.0));
+  }
+  if (look == 1) { // Holographic
+    float a = atan(q.y - 0.5, q.x - 0.5);
+    float b = q.x * 0.7 + q.y * 0.5 + 0.08 * sin(a * 3.0 + T) + T * 0.12;
+    vec3 c = pal(b, vec3(0.72), vec3(0.28), vec3(1.0, 1.0, 1.0), vec3(0.0, 0.33, 0.67));
+    return mix(c, vec3(1.0), 0.18 + 0.18 * sin(b * 18.0 + T * 2.0));
+  }
+  if (look == 2) { // Molten
+    float n = fbm(q * 3.2 + vec2(0.0, T * 0.25) + fbm(q * 2.0 - T * 0.1));
+    float h = clamp(n * 1.5 - 0.2 + (1.0 - q.y) * 0.25, 0.0, 1.0); // hotter low down
+    vec3 c = mix(vec3(0.62, 0.08, 0.04), vec3(1.0, 0.42, 0.06), smoothstep(0.0, 0.45, h));
+    c = mix(c, vec3(1.0, 0.82, 0.3), smoothstep(0.4, 0.75, h));
+    return mix(c, vec3(1.0, 0.97, 0.88), smoothstep(0.75, 1.0, h));
+  }
+  if (look == 3) { // Accretion: hot white at the centre falling to amber, turning
+    vec2 d = q - vec2(0.42, 0.5);
+    float r = length(d * vec2(1.0, 1.6));
+    float sw = 0.5 + 0.5 * sin(atan(d.y, d.x) * 2.0 - T * 1.2 + r * 10.0);
+    vec3 hot = vec3(1.0, 0.95, 0.86), mid = vec3(1.0, 0.62, 0.24), cool = vec3(0.55, 0.16, 0.08);
+    vec3 c = mix(hot, mid, smoothstep(0.05, 0.38, r));
+    c = mix(c, cool, smoothstep(0.35, 0.75, r));
+    return c * (0.75 + 0.35 * sw);
+  }
+  if (look == 4) { // Plasma
+    float v = sin(q.x * 7.0 + T) + sin(q.y * 6.0 - T * 1.1) + sin((q.x + q.y) * 5.0 + T * 0.7) + sin(length(q - 0.5) * 12.0 - T * 1.6);
+    return loop3(v * 0.12 + T * 0.05, vec3(1.0, 0.24, 0.72), vec3(0.45, 0.3, 1.0), vec3(0.12, 0.88, 1.0));
+  }
+  // Chrome sheen: brushed silver, with a thin rainbow band sweeping across
+  float g = 0.62 + 0.3 * (1.0 - q.y) + 0.05 * sin(cell.x * 1.7 + cell.y * 2.3);
+  vec3 c = vec3(g);
+  float band = q.x * 0.8 - q.y * 0.6 - mod(T * 0.35, 2.4) + 0.9;
+  float k = exp(-band * band * 60.0);
+  return mix(c, pal(band * 3.0, vec3(0.6), vec3(0.4), vec3(1.0), vec3(0.0, 0.33, 0.67)) + 0.2, k);
+}
+
+bool lit(vec2 c) {
+  vec2 g = c - PAD;
+  if (g.x < 0.0 || g.y < 0.0 || g.x >= GRID.x || g.y >= GRID.y) return false;
+  return texture(map, (g + 0.5) / GRID).r > 0.5;
+}
+
+// Signed distance to the cell's mark, in cell units, from the cell centre.
+float cellR(vec2 c) {
+  if (look < 12) return 0.42;
+  float h = fract(sin(dot(c + seed * 17.0, vec2(41.3, 289.1))) * 15731.743);
+  float random = mix(0.3, 0.46, sqrt(h));
+  // Gradient: largest at the bottom left, smaller toward the top right, never tiny.
+  vec2 g = c - PAD;
+  float t = (g.x + (GRID.y - 1.0 - g.y)) / (GRID.x + GRID.y - 2.0);
+  float graded = mix(0.48, 0.31, smoothstep(0.0, 1.0, t));
+  if (sizing == 0) return random;
+  if (sizing == 1) return graded;
+  return clamp(graded + (h - 0.5) * 0.1, 0.29, 0.49); // leans toward the larger sizes
+}
+float mark(vec2 f, float r) {
+  if (shape == 0) return length(f) - r;
+  float k = look >= 12 ? r * 0.4 : 0.08; // corner radius
+  vec2 d = abs(f) - vec2(r - k);
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - k;
+}
+
+// Extruded graphite (looks 9 to 11). Each lit cell is a block standing out of the panel: its top
+// face is the cell's mark, its walls are that mark swept back toward the bottom right. Tops are
+// always in front of walls; of two walls, the cell further to the bottom right is in front.
+float sweep(vec2 p, vec2 dir, float r, out float tAt) {
+  float best = 1e9; tAt = 0.0;
+  for (int k = 0; k <= 14; k++) {
+    float t = float(k) / 14.0;
+    float d = mark(p - dir * t, r);
+    if (d < best) { best = d; tAt = t; }
+  }
+  return best;
+}
+float sweepQuick(vec2 p, vec2 dir, float r) {
+  float best = 1e9;
+  for (int k = 0; k <= 6; k++) best = min(best, mark(p - dir * (float(k) / 6.0), r));
+  return best;
+}
+// Matte graphite: fine sandblasted grain, no brushing, no shine.
+vec3 matte(vec2 q, float tone) {
+  vec2 fp = gl_FragCoord.xy;
+  float grain = (hash(floor(fp)) - 0.5) * 0.085 + (noise(fp * 0.45) - 0.5) * 0.05 + (noise(fp * 0.12) - 0.5) * 0.03;
+  vec3 base = mix(vec3(0.30, 0.31, 0.335), vec3(0.42, 0.435, 0.46), fbm(q * 3.0 + 11.0));
+  return base * tone + grain * (0.6 + 0.4 * tone);
+}
+// Polished graphite: brushed, lighter at the top, a white highlight sweeping across every few
+// seconds. specAmt sets how much of that highlight a surface catches (walls catch less).
+vec3 polished(vec2 q, float tone, float specAmt) {
+  vec2 fp = gl_FragCoord.xy;
+  float grain = hash(floor(fp)) - 0.5;
+  float brush = noise(vec2(dot(q, vec2(0.8, 0.6)) * 170.0, dot(q, vec2(-0.6, 0.8)) * 4.0)) - 0.5;
+  vec3 c = mix(vec3(0.5, 0.53, 0.57), vec3(0.24, 0.25, 0.28), smoothstep(0.0, 1.0, q.y));
+  c = (c + brush * 0.035 + grain * 0.015) * tone;
+  float band = (q.x * 0.75 - q.y * 0.65) - (mod(t * 0.28, 2.6) - 1.0);
+  // The highlight brightens the metal rather than painting over it, so the brushing still shows.
+  float k = exp(-band * band * 34.0) * specAmt;
+  return mix(c, c * 1.9 + vec3(0.2, 0.22, 0.25), k * 0.8);
+}
+vec3 extruded(vec2 g, vec2 cell, vec2 f, float px) {
+  bool pol = look >= 15;
+  int kind = pol ? look - 3 : look; // the polished tiles reuse the shapes of 12 to 14
+  float D = (kind == 10 || kind == 14) ? 1.15 : kind == 12 ? 0.0 : 0.36;
+  vec2 dir = normalize(vec2(0.62, 0.78)) * D;
+  vec2 L = normalize(vec2(1.0, -0.35)); // light from the right, a little above
+  vec3 col = vec3(0.063);
+  if (!lit(cell)) col = mix(col, vec3(0.095), 1.0 - smoothstep(-px, px, mark(f, 0.13)));
+  float shadow = 1e9, sideKey = -1e9, sideCov = 0.0, topCov = 0.0;
+  vec3 sideCol = vec3(0.0), topCol = vec3(0.0);
+  for (int j = -2; j <= 0; j++) for (int i = -2; i <= 0; i++) {
+    vec2 c = cell + vec2(i, j);
+    if (!lit(c)) continue;
+    vec2 p = f - vec2(i, j);
+    vec2 q = (g - PAD) / GRID;
+    float R = cellR(c);
+    shadow = min(shadow, sweepQuick(p, dir * 1.5 + vec2(0.06), R));
+    float tA;
+    float sd = D > 0.0 ? sweep(p, dir, R, tA) : 1e9;
+    if (sd < px && c.x + c.y > sideKey) {
+      sideKey = c.x + c.y;
+      sideCov = 1.0 - smoothstep(-px, px, sd);
+      // Shade by how far back along the wall this point is, measured continuously (the swept
+      // distance above is sampled, and shading from it showed bands on the deep walls).
+      tA = clamp(dot(p, dir) / max(dot(dir, dir), 1e-4), 0.0, 1.0);
+      vec2 lp = p - dir * tA;
+      vec2 n = shape == 0 ? normalize(lp + 1e-5) : (abs(lp.x) > abs(lp.y) ? vec2(sign(lp.x), 0.0) : vec2(0.0, sign(lp.y)));
+      float tone = (0.34 + 0.42 * max(0.0, dot(n, L))) * (1.0 - 0.38 * tA);
+      sideCol = pol ? polished(q, tone, 0.3) : matte(q, tone);
+    }
+    if (i == 0 && j == 0) {
+      float td = mark(p, R);
+      topCov = 1.0 - smoothstep(-px, px, td);
+      // Top face: a soft fall of light across it, and a faint lit rim on the edge facing the light.
+      float tone = 0.92 + 0.16 * clamp(p.x * 0.7 - p.y * 0.5, -1.0, 1.0);
+      if (kind == 11) tone *= 0.85 + 0.45 * exp(-pow((q.x * 0.8 - q.y * 0.6) - (mod(t * 0.18, 2.4) - 0.9), 2.0) * 9.0);
+      topCol = pol ? polished(q, tone, 1.0) : matte(q, tone);
+      float rim = smoothstep(-px * 3.0, 0.0, td) * (1.0 - smoothstep(0.0, px, td));
+      vec2 rn = shape == 0 ? normalize(p + 1e-5) : (abs(p.x) > abs(p.y) ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.y)));
+      topCol += rim * (pol ? 0.24 : 0.1) * max(0.0, dot(rn, vec2(0.6, -0.8)));
+    }
+  }
+  col *= 1.0 - 0.55 * exp(-max(shadow, 0.0) * 3.2); // the blocks' shadow on the panel
+  col = mix(col, sideCol, sideCov);
+  return mix(col, topCol, topCov);
+}
+
+void main() {
+  vec2 full = GRID + 2.0 * PAD;
+  // Fit the whole map in the canvas, centred: grid units per pixel, then grid coordinates (y down).
+  float scale = max(full.x / view.x, full.y / view.y);
+  vec2 g = (vec2(uv.x, 1.0 - uv.y) * view - view * 0.5) * scale + full * 0.5;
+  vec2 cell = floor(g);
+  vec2 f = fract(g) - 0.5;
+  float px = scale;
+  if (look >= 9) {
+    // The deep walls reach further: sit that letter up and to the left to keep it in frame.
+    if (look == 10 || look == 14 || look == 17) { g += vec2(0.5, 0.32); cell = floor(g); f = fract(g) - 0.5; }
+    o = vec4(extruded(g, cell, f, px), 1.0);
+    return;
+  }
+
+  vec3 col = vec3(0.063);
+  vec3 glow = vec3(0.0);
+  // Glow from lit neighbours.
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 c = cell + vec2(i, j);
+    if (!lit(c)) continue;
+    float d = max(0.0, mark(f - vec2(i, j), litR));
+    vec2 q = (c - PAD + 0.5) / GRID;
+    glow += shade(q, c) * exp(-d * 5.0) * (look >= 6 ? 0.05 : 0.12);
+  }
+  bool on = lit(cell);
+  vec2 q = (cell - PAD + 0.5) / GRID;
+  if (clearBg > 0.5) {
+    // Transparent: the cells alone, premultiplied, no ground, no dots, no glow.
+    if (!on) { o = vec4(0.0); return; }
+    float cov = 1.0 - smoothstep(-px, px, mark(f, litR));
+    vec2 qq = (g - PAD) / GRID;
+    vec3 c = shade(qq, cell);
+    c *= 0.88 + 0.22 * clamp(0.5 - f.x * 0.6 - f.y * 0.8, 0.0, 1.0);
+    c *= 1.0 + lift * clamp(qq.y, 0.0, 1.0);
+    o = vec4(pow(c, vec3(0.95)) * cov, cov);
+    return;
+  }
+  if (on) {
+    float d = mark(f, litR);
+    vec3 c = shade((g - PAD) / GRID, cell);
+    // A little light on each cell: brighter at its top-left.
+    c *= 0.88 + 0.22 * clamp(0.5 - f.x * 0.6 - f.y * 0.8, 0.0, 1.0);
+    col = mix(col, c, 1.0 - smoothstep(-px, px, d));
+  } else {
+    float d = mark(f, 0.14);
+    col = mix(col, vec3(look >= 6 ? 0.105 : 0.16), (1.0 - smoothstep(-px, px, d)) * unlitAmt);
+  }
+  col += glow;
+  o = vec4(pow(col, vec3(0.95)), 1.0);
+}`;
+
+const tiles = document.getElementById("tiles");
+const views = [];
+let shape = 0;
+// ?seed=3 picks an arrangement; Shuffle sizes moves to the next one, shown in the address bar.
+let sizing = 2;
+let seed = Number(new URLSearchParams(location.search).get("seed") || 0);
+
+// One WebGL renderer for every tile: browsers keep only about 16 WebGL contexts alive, and this
+// page has more tiles than that. Each frame it draws each visible tile, then copies the picture
+// into that tile's own 2D canvas.
+const glCanvas = document.createElement("canvas");
+const gl = glCanvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
+let U = null;
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const data = new Uint8Array(R_MAP.flatMap((row) => [...row].map((ch) => (ch === "X" ? 255 : 0))));
+  window.uploadMap = (rows) => {
+    const d = new Uint8Array(rows.flatMap((row) => [...row].map((ch) => (ch === "X" ? 255 : 0))));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, rows[0].length, rows.length, 0, gl.RED, gl.UNSIGNED_BYTE, d);
+  };
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 10, 12, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  U = {};
+  for (const n of ["t", "look", "shape", "seed", "sizing", "litR", "unlitAmt", "res", "clearBg", "GRID", "view", "lift"]) U[n] = gl.getUniformLocation(prog, n);
+}
+
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) { const v = views.find((x) => x.cv === e.target); if (v) v.visible = e.isIntersecting; }
+  if (frozen !== null) requestAnimationFrame(frame);
+}, { rootMargin: "200px" });
+
+for (const look of LOOKS) {
+  const fig = document.createElement("figure");
+  const cv = document.createElement("canvas");
+  cv.setAttribute("aria-label", `The R in the ${look.name} shader`);
+  const cap = document.createElement("figcaption");
+  cap.innerHTML = `<b>${look.name}</b><span>${look.note}</span>`;
+  fig.append(cv, cap);
+  tiles.append(fig);
+  if (!gl) { cap.querySelector("span").textContent = "WebGL 2 unavailable"; continue; }
+  views.push({ cv, ctx: cv.getContext("2d"), look: look.id, visible: false });
+  io.observe(cv);
+}
+
+for (const b of document.querySelectorAll("[data-shape]")) {
+  b.addEventListener("click", () => {
+    shape = Number(b.dataset.shape);
+    for (const o of document.querySelectorAll("[data-shape]")) o.setAttribute("aria-pressed", String(o === b));
+    if (frozen !== null) requestAnimationFrame(frame); // a frozen clock draws only on change
+  });
+}
+
+for (const b of document.querySelectorAll("[data-sizing]")) {
+  b.addEventListener("click", () => {
+    sizing = Number(b.dataset.sizing);
+    for (const o of document.querySelectorAll("[data-sizing]")) o.setAttribute("aria-pressed", String(o === b));
+    if (frozen !== null) requestAnimationFrame(frame);
+  });
+}
+document.getElementById("shuffle").addEventListener("click", () => {
+  seed += 1;
+  const u = new URL(location.href);
+  u.searchParams.set("seed", String(seed));
+  history.replaceState(null, "", u);
+  if (frozen !== null) requestAnimationFrame(frame);
+});
+
+// Solo mode, for exporting the logo: ?solo=8&size=512&shape=1&litR=0.42&unlit=1&t=2
+// draws one canvas of that many pixels and nothing else. window.drawAt(t) redraws it.
+const P = new URLSearchParams(location.search);
+if (P.has("solo") && gl) {
+  document.body.innerHTML = "";
+  document.body.style.background = "transparent";
+  // ?word=lower|caps|centre draws the wordmark; size is then the height.
+  const word = P.get("word");
+  const rows = word ? wordMap(word) : R_MAP;
+  if (word) window.uploadMap(rows);
+  const cols = rows[0].length;
+  const n = Number(P.get("size") || 512);
+  const wpx = word ? Math.round((n * (cols + 2)) / 14) : n;
+  const out = document.createElement("canvas");
+  out.width = wpx; out.height = n;
+  out.id = "solo";
+  document.body.append(out);
+  glCanvas.width = wpx; glCanvas.height = n;
+  const ctx = out.getContext("2d");
+  window.drawAt = (time) => {
+    gl.viewport(0, 0, wpx, n);
+    gl.uniform2f(U.GRID, cols, 12);
+    gl.uniform2f(U.view, wpx, n);
+    gl.uniform1f(U.t, time);
+    gl.uniform1i(U.look, Number(P.get("solo")));
+    gl.uniform1i(U.shape, Number(P.get("shape") || 1));
+    gl.uniform1f(U.seed, 0);
+    gl.uniform1i(U.sizing, 2);
+    gl.uniform1f(U.litR, Number(P.get("litR") || 0.42));
+    gl.uniform1f(U.unlitAmt, Number(P.get("unlit") ?? 1));
+    gl.uniform1f(U.res, n);
+    gl.uniform1f(U.clearBg, Number(P.get("clear") || 0));
+    gl.uniform1f(U.lift, Number(P.get("lift") || 0));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.clearColor(0, 0, 0, 0);
+    ctx.clearRect(0, 0, wpx, n);
+    ctx.drawImage(glCanvas, 0, 0);
+    return out.toDataURL("image/png");
+  };
+  views.length = 0;
+}
+
+// ?t=3.2 freezes the clock (for stills).
+const frozen = new URLSearchParams(location.search).get("t");
+const start = performance.now();
+function frame(now) {
+  const t = frozen !== null ? Number(frozen) : (now - start) / 1000;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  for (const v of views) {
+    if (!v.visible) continue;
+    const w = Math.round(v.cv.clientWidth * dpr);
+    if (!w) continue;
+    if (v.cv.width !== w) { v.cv.width = w; v.cv.height = w; }
+    if (glCanvas.width !== w) { glCanvas.width = w; glCanvas.height = w; }
+    gl.viewport(0, 0, w, w);
+    gl.uniform1f(U.t, t);
+    gl.uniform1i(U.look, v.look);
+    gl.uniform1i(U.shape, shape);
+    gl.uniform1f(U.seed, seed);
+    gl.uniform1i(U.sizing, sizing);
+    gl.uniform1f(U.litR, 0.42);
+    gl.uniform1f(U.unlitAmt, 1.0);
+    gl.uniform1f(U.res, w);
+    gl.uniform2f(U.GRID, 10, 12);
+    gl.uniform2f(U.view, w, w);
+    gl.uniform1f(U.clearBg, 0);
+    gl.uniform1f(U.lift, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    v.ctx.drawImage(glCanvas, 0, 0);
+  }
+  if (frozen === null) requestAnimationFrame(frame);
+  else document.documentElement.dataset.drawn = "1";
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

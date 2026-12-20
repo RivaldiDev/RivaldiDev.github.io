@@ -20,7 +20,7 @@ html.is-loading{overflow:hidden}
 #site-loader .sl-mark::after{content:"";position:absolute;inset:0;
   background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%) no-repeat;
   background-size:300% 100%;mix-blend-mode:screen;
-  -webkit-mask:url(/assets/logo/r-still.png) center/contain no-repeat;mask:url(/assets/logo/r-still.png) center/contain no-repeat;
+  -webkit-mask:url(/assets/logo/r-foil.png) center/contain no-repeat;mask:url(/assets/logo/r-foil.png) center/contain no-repeat;
   animation:sl-sheen 2.6s cubic-bezier(.45,0,.2,1) .4s infinite}
 #site-loader .sl-foot{position:absolute;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);bottom:clamp(22px,4vw,44px);
   display:flex;align-items:flex-end;justify-content:space-between;gap:24px;animation:sl-in .9s cubic-bezier(.22,1,.36,1) .08s both}
