@@ -577,12 +577,13 @@ export function initBlackHoleGL(
     time += dt;
     settle(now, dt);
     const cy = draw();
+    // Off screen there is nothing to measure: restart the measuring window.
     if (cy !== null) adapt(now, cy);
+    else winStart = 0;
     if (!announced) {
       announced = true;
       window.dispatchEvent(new Event("bh:frame"));
     }
-    else winStart = 0;
   };
 
   const onResize = () => {

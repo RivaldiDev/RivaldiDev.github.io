@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LAUNCHPADS, type LaunchpadItem } from "@/data/launchpads";
 
 /** Marquee: two rows drifting opposite ways, the bright and dark builds mixed. */
@@ -61,11 +62,15 @@ function useMarquee(rowRef: React.RefObject<HTMLDivElement | null>, trackRef: Re
         x += v * dt;
         paint();
       }
-      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (live()) raf = requestAnimationFrame(frame);
       else last = 0;
     };
+    // The panel laid back under the footer (section-transitions.ts marks it tx-idle) is too dim
+    // and tilted to read: the drift waits there.
+    const panel = row.closest("main");
+    const live = () => visible && !document.hidden && !panel?.classList.contains("tx-idle");
     const run = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && live()) raf = requestAnimationFrame(frame);
     };
 
     const onDown = (e: PointerEvent) => {
@@ -151,6 +156,8 @@ function useMarquee(rowRef: React.RefObject<HTMLDivElement | null>, trackRef: Re
       run();
     });
     io.observe(row);
+    const mo = new MutationObserver(run);
+    if (panel) mo.observe(panel, { attributes: true, attributeFilter: ["class"] });
     const ro = new ResizeObserver(() => {
       half = track.scrollWidth / 2;
       paint();
@@ -161,6 +168,7 @@ function useMarquee(rowRef: React.RefObject<HTMLDivElement | null>, trackRef: Re
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      mo.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       row.removeEventListener("pointerdown", onDown);
@@ -187,7 +195,7 @@ function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean
   return (
     <div ref={rowRef} className="pad-marquee-row">
       <div ref={trackRef} className={`pad-marquee-track ${reverse ? "is-reverse" : ""}`}>
-        {[...items, ...items].map((pad, i) => {
+        {[...items, ...items, ...items, ...items].map((pad, i) => {
           const clone = i >= items.length;
           return (
             <div key={`${pad.id}-${i}`} className="pad-marquee-card group" aria-hidden={clone || undefined}>
@@ -200,6 +208,10 @@ function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean
               >
                 <img
                   src={pad.thumb}
+                  // Half and two-thirds size copies (pad-N-480.webp, -640.webp): phones and 1x
+                  // screens take the smaller ones. The cards are clamp(250px, 30vw, 440px) wide.
+                  srcSet={`${pad.thumb.replace(".webp", "-480.webp")} 480w, ${pad.thumb.replace(".webp", "-640.webp")} 640w, ${pad.thumb} 960w`}
+                  sizes="(max-width: 833px) 250px, (max-width: 1466px) 30vw, 440px"
                   alt=""
                   width={960}
                   height={600}
@@ -209,9 +221,9 @@ function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean
                   className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               </button>
-              <div className="mt-3 flex flex-col gap-0.5 px-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                <h3 className="truncate text-[15px] font-semibold text-[#f5f5f5] sm:text-[16px]">{pad.name}</h3>
-                <span className="truncate text-[12px] text-[#919191]">{pad.title}</span>
+              <div className="mt-2.5 flex min-w-0 items-baseline gap-2 px-1">
+                <h3 className="type-card-title shrink-0 text-[#f5f5f5]">{pad.name}</h3>
+                <span className="type-caption truncate">{pad.title}</span>
               </div>
             </div>
           );
@@ -230,28 +242,32 @@ export default function LaunchpadShowcaseIsland() {
 
   useEffect(() => {
     if (!openId) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // The page scrolls on html (its overflow-x: clip keeps the body's from reaching the window).
+    const de = document.documentElement;
+    const prev = de.style.overflow;
+    de.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenId(null);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
+      de.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
   }, [openId]);
 
   return (
-    <section id="projects" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
-      <h2 className="type-section text-[#f5f5f5]">Launchpad Previews</h2>
+    <section id="projects" className="mx-auto max-w-6xl px-5 py-[clamp(2rem,7svh,6rem)]">
+      <h2 className="type-section text-center text-[#f5f5f5]">Launchpad Previews</h2>
 
-      <div className="pad-marquee mt-10 flex flex-col gap-6">
+      <div className="pad-marquee mt-[clamp(1rem,3svh,2.5rem)] flex flex-col gap-[clamp(0.75rem,2svh,1.5rem)]">
         <MarqueeRow ids={MARQUEE_ROWS[0]} onOpen={setOpenId} />
         <MarqueeRow ids={MARQUEE_ROWS[1]} reverse onOpen={setOpenId} />
       </div>
 
-      {activePad && (
+      {/* In document.body: the section moves with the scroll (site.ts), and a transformed
+          parent would carry this full-screen preview along with it. */}
+      {activePad && createPortal(
         <div
           className="fixed inset-0 z-50 flex flex-col bg-black/85 p-2 backdrop-blur-md sm:p-4"
           role="dialog"
@@ -355,7 +371,8 @@ export default function LaunchpadShowcaseIsland() {
               />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );

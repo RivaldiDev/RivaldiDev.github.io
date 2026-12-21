@@ -2,7 +2,7 @@
 import HeroGlassControls from "@/components/HeroGlassControls";
 import { HERO_STATS } from "@/data/launchpads";
 ---
-<header id="top" class="relative flex min-h-[94svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32">
+<header id="top" class="relative flex min-h-[94svh] items-center overflow-hidden pt-[clamp(5.25rem,15svh,8rem)] pb-[clamp(1.5rem,6svh,4rem)]">
   <div class="relative z-10 mx-auto w-full max-w-6xl px-5">
     <div class="max-w-[40rem] text-left">
       <div
@@ -11,26 +11,26 @@ import { HERO_STATS } from "@/data/launchpads";
         style="background: radial-gradient(ellipse at center, rgba(16, 16, 16,0.82) 0%, rgba(16, 16, 16,0.5) 55%, rgba(16, 16, 16,0) 85%);"
       ></div>
 
-      <h1 class="type-hero text-[#f5f5f5] sm:whitespace-nowrap" style="font-size: clamp(2.7rem, 5.5vw, 4.7rem); text-shadow: 0 8px 36px rgba(0,0,0,0.92);">
+      <h1 class="type-hero text-[#f5f5f5] sm:whitespace-nowrap" style="text-shadow: 0 8px 36px rgba(0,0,0,0.92);">
         <span class="block">Build your own</span>
         <span class="block">launchpad.</span>
       </h1>
 
-      <p class="type-subhead mt-6 max-w-lg text-[#a5a5a5]" style="text-shadow: 0 4px 20px rgba(0,0,0,0.95);">
+      <p class="type-subhead mt-[clamp(0.875rem,2.6svh,1.5rem)] max-w-lg" style="text-shadow: 0 4px 20px rgba(0,0,0,0.95);">
         I engineer custom token launchpads for founders and protocols. From bonding curves to live terminals, every build ships ready for real volume.
       </p>
 
       <HeroGlassControls client:load />
 
       <dl
-        class="mt-12 grid max-w-lg grid-cols-3 max-lg:rounded-2xl max-lg:border max-lg:border-white/10 max-lg:bg-[#101010]/60 max-lg:py-4 max-lg:backdrop-blur-md"
+        class="mt-[clamp(1.5rem,5svh,3rem)] grid max-w-lg grid-cols-3 max-lg:rounded-2xl max-lg:border max-lg:border-white/10 max-lg:bg-[#101010]/80 max-lg:py-[clamp(0.625rem,2svh,1rem)]"
       >
         {HERO_STATS.map((stat) => (
           <div class="hero-stat flex flex-col-reverse px-4 first:pl-5 sm:px-6 lg:first:pl-0">
-            <dt class="mt-1.5 text-[12px] font-medium text-[#a5a5a5] sm:text-[13px]" style="text-shadow: 0 1px 10px rgba(0,0,0,0.85);">
+            <dt class="type-caption mt-1.5" style="text-shadow: 0 1px 10px rgba(0,0,0,0.85);">
               {stat.label}
             </dt>
-            <dd class="hero-stat-value font-display text-3xl font-semibold tracking-[-0.035em] tabular-nums sm:text-[2.6rem] sm:leading-none" data-count={stat.value}>
+            <dd class="hero-stat-value type-stat" data-count={stat.value}>
               {stat.value}
             </dd>
           </div>
@@ -45,15 +45,21 @@ import { HERO_STATS } from "@/data/launchpads";
   // Stats count up once, quickly, as the page opens (the HTML already holds the real values).
   const els = document.querySelectorAll<HTMLElement>("#top [data-count]");
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const start = performance.now() + 250;
-    const dur = 1100;
     els.forEach((el) => (el.textContent = "0"));
-    const step = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / dur));
-      const k = 1 - Math.pow(1 - t, 3);
-      els.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.count) * k))));
-      if (t < 1) requestAnimationFrame(step);
+    // After the loading screen, when there is one, so the count is seen.
+    const go = () => {
+      const start = performance.now() + 450;
+      const dur = 1200;
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / dur));
+        const k = 1 - Math.pow(1 - t, 3);
+        els.forEach((el) => (el.textContent = String(Math.round(Number(el.dataset.count) * k))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    const w = window as Window & { siteReady?: () => boolean };
+    if (!w.siteReady || w.siteReady()) go();
+    else window.addEventListener("site:ready", go, { once: true });
   }
 </script>

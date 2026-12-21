@@ -28,13 +28,17 @@
   --color-cta-hover: #c4c4c4;
   --color-cta-ink: #101010;
 
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
+  /* clip, not hidden, on both: the section transitions scale sections past the screen's edges,
+     and anything wider than the screen makes phones lay the page out wider and zoom it out;
+     hidden would also stop the networks strip from pinning (position: sticky). */
   html {
+    overflow-x: clip;
     background-color: #101010;
     color: #f5f5f5;
     font-family: var(--font-sans);
@@ -46,7 +50,7 @@
 
   body {
     min-height: 100dvh;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: transparent;
     color: #f5f5f5;
   }
@@ -86,40 +90,83 @@
   will-change: transform;
 }
 
-/* ---------- Typography Scale (Apple Optical Hierarchy) ---------- */
+@layer components {
+/* ---------- Type scale ----------
+   One fluid scale, about 1.2x a step on phones and 1.3x on desktop. Every size lives here (no
+   inline sizes in the components), so each role is set once. The two big headlines are also
+   capped by the screen's height, so a short laptop screen still holds the whole hero.
+     hero 42-72 / closing 36-56 / section 30-42 / chain 20-32 / stat 26-36 / lead 17-19 /
+     card title 16-19 / caption 13 (px) */
 .type-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 6.2vw, 5.1rem);
+  font-size: clamp(2.6rem, min(1.6rem + 3.6vw, 9.5svh), 4.5rem);
   font-weight: 600;
-  line-height: 1.03;
-  letter-spacing: -0.028em;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-closing {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, min(1.25rem + 2.8vw, 7.5svh), 3.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
   text-wrap: balance;
 }
 
 .type-section {
   font-family: var(--font-display);
-  font-size: clamp(1.95rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.875rem, 1.25rem + 1.75vw, 2.625rem);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
   text-wrap: balance;
+}
+
+/* An item inside a section: below its heading, by size, weight and tone. */
+.type-chain {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, min(0.85rem + 1.55vw, 4.4svh), 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #d4d4d4;
+  white-space: nowrap;
+}
+
+.type-stat {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.2rem + 1.25vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .type-subhead {
   font-family: var(--font-display);
-  font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.55;
   letter-spacing: 0;
   color: #a5a5a5;
 }
 
 .type-card-title {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: clamp(1rem, 0.85rem + 0.45vw, 1.1875rem);
   font-weight: 600;
-  line-height: 1.22;
-  letter-spacing: -0.016em;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.type-caption {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: #a5a5a5;
 }
 
 .type-label {
@@ -129,6 +176,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+} /* @layer components */
 
 /* ---------- Lightweight static fallback for 404 & DemoDock ---------- */
 .lg-nav {
@@ -186,7 +234,9 @@
 .pad-marquee-track.is-reverse { animation-direction: reverse; animation-duration: 72s; }
 .pad-marquee-row:hover .pad-marquee-track,
 .pad-marquee-row:focus-within .pad-marquee-track { animation-play-state: paused; }
-.pad-marquee-card { width: clamp(250px, 30vw, 440px); flex-shrink: 0; }
+/* Sized by the screen's height too: the heading and both rows, labels included, fit below the
+   nav on a short laptop screen (1536x730) as on a phone. */
+.pad-marquee-card { width: clamp(200px, min(max(30vw, 250px), (100svh - 275px) * 0.8), 440px); flex-shrink: 0; }
 /* Driven by script (LaunchpadShowcaseIsland): drift, drag, swipe and fling. */
 .pad-marquee-track.is-js { animation: none; }
 .pad-marquee-row:has(.is-js) { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -208,14 +258,19 @@
   align-items: center;
   gap: 3.5rem;
   padding-right: 3.5rem;
-  animation: chain-scroll 38s linear infinite;
+  animation: chain-scroll 44s linear infinite;
   will-change: transform;
+}
+/* The second row runs the other way, a little slower. */
+.chain-marquee-track.is-reverse {
+  animation-direction: reverse;
+  animation-duration: 52s;
 }
 
 @media (min-width: 640px) {
   .chain-marquee-track {
-    gap: 5rem;
-    padding-right: 5rem;
+    gap: 6rem;
+    padding-right: 6rem;
   }
 }
 
@@ -228,16 +283,50 @@
   100% { transform: translateX(-50%); }
 }
 
-/* ---------- Pure CSS Scroll Reveals ---------- */
-html.js-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+/* ---------- Section transitions (section-transitions.ts) ----------
+   The networks strip pins mid-screen and the projects panel is dealt over it: an opaque panel
+   with rounded top corners. The footer stays above the panel as it tips back. main::after
+   darkens the panel as it lies back (--tx-dim, set by the script). */
+html.tx #networks {
+  position: sticky;
+  z-index: 1;
 }
-
-html.js-ready [data-reveal].is-in {
-  opacity: 1;
-  transform: translateY(0);
+/* Pinned but nothing over it yet: a marquee nobody can see does no work. */
+#networks.tx-idle .chain-marquee-track,
+#contact.tx-idle .horizon-band {
+  animation-play-state: paused;
+}
+/* The progress bar stays out of the full-screen preview. */
+body:has([role="dialog"][aria-modal="true"]) .scroll-progress {
+  opacity: 0;
+}
+/* The footer rises from 220px down; clipped by the body, so that offset never makes the page
+   taller (the end of the page would move under the reader). Fixed layers are not clipped. */
+html.tx body {
+  overflow: clip;
+}
+html.tx main {
+  /* A hold: the strip sits pinned and alone for a third of a screen before the panel arrives. */
+  margin-top: 30svh;
+  position: relative;
+  z-index: 2;
+  overflow: clip;
+  background: #101010;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.12), 0 -40px 90px rgba(0, 0, 0, 0.6);
+}
+html.tx #contact {
+  z-index: 3;
+}
+html.tx main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  background: #000;
+  opacity: var(--tx-dim, 0);
+  pointer-events: none;
 }
 
 /* ---------- Hero ---------- */
@@ -316,6 +405,11 @@ html.js-ready [data-reveal].is-in {
   padding-top: calc(var(--gap) + clamp(2.25rem, 4vw, 3.5rem));
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
+/* A phone on its side: the whole footer fits below the nav. */
+@media (max-height: 500px) {
+  .horizon { min-height: 0; }
+  .horizon-surface { padding-top: calc(var(--gap) + 1.25rem); padding-bottom: 1.5rem; }
+}
 /* The page flows into the footer: no edge where the galaxy's sky begins. */
 .galaxy-scrim {
   position: absolute;
@@ -353,11 +447,6 @@ html.js-ready [data-reveal].is-in {
   /* The loop's second copy is only there to make the motion seamless. */
   .pad-marquee-card[aria-hidden="true"] {
     display: none;
-  }
-  html.js-ready [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
   html {
     scroll-behavior: auto;

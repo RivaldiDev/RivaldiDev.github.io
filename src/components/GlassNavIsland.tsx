@@ -26,7 +26,22 @@ function NavWordmark() {
   useEffect(() => {
     const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setAnimate(!safari && !calm);
+    if (safari || calm) return;
+    // The sweep is a nicety: fetch it only once the page has loaded and the browser is idle, so it
+    // never competes with what the first screen needs. The still shows until then.
+    let cancelled = false;
+    const go = () => {
+      const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const start = () => !cancelled && setAnimate(true);
+      if (idle) idle(start, { timeout: 2500 });
+      else setTimeout(start, 600);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", go);
+    };
   }, []);
   // 302 x 96 files shown at the nav's 32 px height.
   return (
@@ -51,6 +66,14 @@ function NavWordmark() {
   );
 }
 
+/** The element's top in the document: offsetTop alone is relative to its positioned parent
+ *  (#projects sits in main, which the section transitions position). */
+const docTop = (el: HTMLElement) => {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
+};
+
 export default function GlassNavIsland() {
   const [active, setActive] = useState<SectionId>("networks");
   const clickLockUntil = useRef(0);
@@ -59,12 +82,16 @@ export default function GlassNavIsland() {
     setGlassTempo("quick");
     const onScroll = () => {
       if (Date.now() < clickLockUntil.current) return;
-      const probe = window.scrollY + 220;
+      // A section is current once its top passes the middle of the screen; the end of the page
+      // belongs to the last one, however short it is.
+      const probe = window.scrollY + window.innerHeight * 0.45;
       let next: SectionId = "networks";
       for (const opt of NAV_OPTIONS) {
         const el = document.getElementById(opt.value);
-        if (el && el.offsetTop <= probe) next = opt.value;
+        if (el && docTop(el) <= probe) next = opt.value;
       }
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= end - 4) next = NAV_OPTIONS[NAV_OPTIONS.length - 1].value;
       setActive(next);
     };
     onScroll();

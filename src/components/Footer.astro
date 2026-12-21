@@ -11,8 +11,8 @@ import ContactCta from "@/components/ContactCta";
     <div class="galaxy-scrim"></div>
   </div>
 
-  <div class="relative z-10 mx-auto max-w-4xl px-5 pt-28 text-center sm:pt-36">
-    <h2 class="type-hero text-[#f5f5f5]" style="font-size: clamp(2.3rem, 4.6vw, 3.9rem);">
+  <div class="relative z-10 mx-auto max-w-4xl px-5 pt-[clamp(5rem,17svh,9rem)] text-center">
+    <h2 class="type-closing text-[#f5f5f5]">
       Got a token to launch?
       <span class="block">Give it a home.</span>
     </h2>
@@ -61,7 +61,9 @@ import ContactCta from "@/components/ContactCta";
     const h = starCanvas.clientHeight;
     starCanvas.width = Math.round(w * dpr);
     starCanvas.height = Math.round(h * dpr);
-    const c = starCanvas.getContext("2d");
+    // Painted once, then only read (the glass buttons copy what is behind them): kept in memory,
+    // so those copies never wait on a read back from the GPU.
+    const c = starCanvas.getContext("2d", { willReadFrequently: true });
     if (!c) return;
     c.scale(dpr, dpr);
     const r = rng(7);

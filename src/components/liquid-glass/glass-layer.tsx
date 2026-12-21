@@ -1295,9 +1295,18 @@ export function GlassLayer({
       engine.wake()
     }
     if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
+    // The page says what is behind the glass has changed without anything moving (a section
+    // hidden or shown by script): a picture held with room to spare would keep showing it.
+    const onRepaint = () => {
+      page.stale = true
+      view.repaint = true
+      engine.wake()
+    }
+    addEventListener('glass-repaint', onRepaint)
     engine.add(view)
 
     return () => {
+      removeEventListener('glass-repaint', onRepaint)
       engine.remove(view)
       clearTimeout(page.timer)
       ctx.clearRect(0, 0, canvas.width, canvas.height)

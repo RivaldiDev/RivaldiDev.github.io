@@ -1,5 +1,6 @@
 import { initCosmicDots, type CosmicOptions } from "./blackhole";
 import { initBlackHoleGL } from "./blackhole-gl";
+import { initSectionTransitions } from "./section-transitions";
 
 const root = document.documentElement;
 const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -47,28 +48,9 @@ window.addEventListener(
 );
 updateScroll();
 
-// 3. Pure CSS IntersectionObserver reveals
-const revealEls = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-if (reduced || !("IntersectionObserver" in window)) {
-  revealEls.forEach((el) => el.classList.add("is-in"));
-} else {
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { rootMargin: "0px 0px -40px 0px", threshold: 0.04 }
-  );
-  // Reveal only once the loading screen is gone, so the entrance is seen.
-  const start = () => revealEls.forEach((el) => io.observe(el));
-  const w = window as Window & { siteReady?: () => boolean };
-  if (!w.siteReady || w.siteReady()) start();
-  else window.addEventListener("site:ready", start, { once: true });
-}
+// 3. Section transitions (section-transitions.ts): each handoff between sections has its own
+//    scroll-driven motion: into the black hole, a panel dealt over the networks, a horizon rising.
+if (!reduced) initSectionTransitions();
 
 // 4. Service worker: keeps code and images cached between visits (public/sw.js).
 if ("serviceWorker" in navigator && location.protocol === "https:") {

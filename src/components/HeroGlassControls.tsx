@@ -3,7 +3,7 @@ import { NAV_TINT } from "@/components/glass-look";
 
 export default function HeroGlassControls() {
   return (
-    <div className="mt-9 flex flex-wrap items-center justify-start gap-3.5">
+    <div className="mt-[clamp(1.25rem,4svh,2.25rem)] flex flex-wrap items-center justify-start gap-3.5">
       <GlassButton
         asChild
         size="lg"
