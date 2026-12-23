@@ -74,6 +74,19 @@ const docTop = (el: HTMLElement) => {
   return y;
 };
 
+/** Where to scroll for a section. The networks strip is pinned, so its own position says nothing
+ *  once the page is past it: it is alone on screen just before the projects panel comes in. */
+const scrollTarget = (id: SectionId) => {
+  // On the scroll tour the sections are fixed layers: the tour knows where its stops are.
+  if (window.tour) return window.tour.stop(id);
+  const el = document.getElementById(id);
+  const panel = document.querySelector<HTMLElement>("main");
+  if (id === "networks" && panel && document.documentElement.classList.contains("tx")) {
+    return docTop(panel) - window.innerHeight;
+  }
+  return el ? docTop(el) : null;
+};
+
 export default function GlassNavIsland() {
   const [active, setActive] = useState<SectionId>("networks");
   const clickLockUntil = useRef(0);
@@ -82,6 +95,11 @@ export default function GlassNavIsland() {
     setGlassTempo("quick");
     const onScroll = () => {
       if (Date.now() < clickLockUntil.current) return;
+      if (window.tour) {
+        const at = window.tour.current();
+        setActive(at === "top" ? "networks" : at);
+        return;
+      }
       // A section is current once its top passes the middle of the screen; the end of the page
       // belongs to the last one, however short it is.
       const probe = window.scrollY + window.innerHeight * 0.45;
@@ -100,10 +118,10 @@ export default function GlassNavIsland() {
   }, []);
 
   const handleNav = (id: SectionId) => {
-    clickLockUntil.current = Date.now() + 750;
+    clickLockUntil.current = Date.now() + 1200;
     setActive(id);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const top = scrollTarget(id);
+    if (top !== null) window.scrollTo({ top, behavior: "smooth" });
   };
 
   return (
@@ -125,7 +143,14 @@ export default function GlassNavIsland() {
           <NavWordmark />
         </a>
 
-        <div className="relative z-10 hidden md:block">
+        <div
+          className="relative z-10 hidden md:block"
+          // The current tab reports no change when clicked: go to its section all the same
+          // (Networks counts as current from the top of the page).
+          onClick={(e) => {
+            if ((e.target as Element).closest('[role="radio"][aria-checked="true"]')) handleNav(active);
+          }}
+        >
           <GlassTabs<SectionId>
             aria-label="Primary navigation"
             value={active}

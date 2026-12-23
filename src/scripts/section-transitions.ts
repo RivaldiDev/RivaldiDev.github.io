@@ -99,8 +99,8 @@ export function initSectionTransitions() {
       // not flash out, and a tall one is gone before its headline reaches the nav.
       const f = clamp01(sy / Math.max(heroH * 0.85, 650));
       if (l <= 0.001) rest(hero);
-      else if (l >= 0.999) {
-        // Gone: hidden outright, and no longer scaled past the screen.
+      else if (l >= 0.999 || f >= 0.26) {
+        // Gone (faded out): hidden outright, and no longer scaled past the screen.
         rest(hero, ["visibility"]);
         set(hero, "visibility", "hidden");
       } else {

@@ -1,5 +1,5 @@
 import { initCosmicDots, type CosmicOptions } from "./blackhole";
-import { initBlackHoleGL } from "./blackhole-gl";
+import { holeDive, initBlackHoleGL } from "./blackhole-gl";
 import { initSectionTransitions } from "./section-transitions";
 
 const root = document.documentElement;
@@ -13,6 +13,10 @@ const holeCanvas = document.getElementById("hole-gl");
 if (holeCanvas instanceof HTMLCanvasElement) {
   const forced2d = new URLSearchParams(window.location.search).has("bh");
   const gpu = forced2d ? null : initBlackHoleGL(holeCanvas, () => (cosmicOpts.drawHole = true), document.getElementById("top"));
+  // The scroll tour (tour/tour.ts), on a page laid out for it. Without the GPU, or with reduced
+  // motion, that page stays an ordinary one: its sections one under the other. The page brings the
+  // tour's code itself, ahead of this script, so the others do not carry it.
+  if (gpu && !reduced) window.startTour?.(holeDive);
   if (gpu) cosmicOpts.drawHole = false;
   else holeCanvas.style.display = "none";
   // The loading screen waits for the hole's first frame; without the GPU hole there is none.
@@ -50,7 +54,7 @@ updateScroll();
 
 // 3. Section transitions (section-transitions.ts): each handoff between sections has its own
 //    scroll-driven motion: into the black hole, a panel dealt over the networks, a horizon rising.
-if (!reduced) initSectionTransitions();
+if (!reduced && !document.getElementById("tour-track")) initSectionTransitions();
 
 // 4. Service worker: keeps code and images cached between visits (public/sw.js).
 if ("serviceWorker" in navigator && location.protocol === "https:") {

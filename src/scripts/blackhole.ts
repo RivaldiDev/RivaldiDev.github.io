@@ -571,7 +571,8 @@ export function initCosmicDots(
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    if (document.hidden) return;
+    // The scroll tour fades it out for good on the way into the hole: nothing to paint then.
+    if (document.hidden || canvas.style.opacity === "0") return;
     if (!scrollDirty && now - lastFrame < 50) return;
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0.05;
     lastFrame = now;

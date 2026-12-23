@@ -295,6 +295,23 @@ interface Target {
   h: number;
 }
 
+/**
+ * The flight into the hole (tour/dive.ts, only on the tour page).
+ * `on`: the hole stays put on scroll instead of drifting up. `t`: 0 at rest, 1 inside. The camera
+ * swings up over the disk until the hole faces it, then falls in: the shadow swallows the screen.
+ */
+export interface HoleDive {
+  on: boolean;
+  t: number;
+  /** The screen height to place the hole by, while the tour glides to a new one. 0: the real one. */
+  high: number;
+}
+export const holeDive: HoleDive = { on: false, t: 0, high: 0 };
+const ease = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
 export interface BlackHoleGL {
   destroy(): void;
 }
@@ -430,9 +447,17 @@ export function initBlackHoleGL(
   /** Same placement rules as the 2D fallback: right of the copy, parallax on scroll. */
   const geometry = () => {
     const desktop = vw >= 1024;
-    const cx = desktop ? vw * 0.7 : vw * 0.52;
-    const cy = (desktop ? vh * 0.48 : vh * 0.74) - (window.scrollY || 0) * 0.78;
-    const shadowPx = desktop ? Math.min(vw * 0.085, vh * 0.15) : Math.min(vw * 0.15, vh * 0.085);
+    const high = holeDive.high || vh;
+    let cx = desktop ? vw * 0.7 : vw * 0.52;
+    let cy = (desktop ? high * 0.48 : high * 0.74) - (holeDive.on ? 0 : (window.scrollY || 0) * 0.78);
+    let shadowPx = desktop ? Math.min(vw * 0.085, high * 0.15) : Math.min(vw * 0.15, high * 0.085);
+    if (holeDive.t > 0) {
+      const centre = ease(0, 0.7, holeDive.t);
+      cx += (vw / 2 - cx) * centre;
+      cy += (high / 2 - cy) * centre;
+      // An even fall: each step of the scroll makes it larger by the same factor.
+      shadowPx *= Math.pow((Math.hypot(vw, high) * 0.56) / shadowPx, Math.pow(holeDive.t, 1.5));
+    }
     return { cx, cy, shadowPx, desktop };
   };
 
@@ -440,7 +465,8 @@ export function initBlackHoleGL(
   const draw = (): number | null => {
     const { cx, cy, shadowPx, desktop } = geometry();
     const reach = shadowPx * 6;
-    if (cy < -reach || cy > vh + reach) {
+    const inside = holeDive.t >= 1;
+    if (inside || cy < -reach || cy > vh + reach) {
       if (!blank) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -463,10 +489,12 @@ export function initBlackHoleGL(
     gl.uniform2f(scene.uni.uCenter, cx * ratio, (vh - cy) * ratio);
     gl.uniform1f(scene.uni.uScale, ((shadowPx / BC) * ratio));
     gl.uniform1f(scene.uni.uTime, time);
-    gl.uniform1f(scene.uni.uIncl, view.incl);
-    gl.uniform1f(scene.uni.uSpin, view.spin);
+    gl.uniform1f(scene.uni.uIncl, view.incl + (1.32 - view.incl) * ease(0, 0.75, holeDive.t));
+    gl.uniform1f(scene.uni.uSpin, view.spin + 1.6 * holeDive.t);
     gl.uniform1f(scene.uni.uRoll, REST_ROLL);
-    const fade = desktop ? [vw * 0.3 * ratio, vw * 0.52 * ratio] : [-2, -1];
+    // The disk fades out behind the copy, until the copy has gone.
+    const open = ease(0.05, 0.45, holeDive.t) * vw * 0.6;
+    const fade = desktop ? [(vw * 0.3 - open) * ratio, (vw * 0.52 - open) * ratio] : [-2, -1];
     gl.uniform2f(scene.uni.uFade, fade[0], fade[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -537,6 +565,7 @@ export function initBlackHoleGL(
     const fps = (winFrames * 1000) / (now - winStart);
     slow = fps < 48 ? slow + 1 : 0;
     fast = fps > 57 ? fast + 1 : 0;
+    const before = lastResize;
     if (slow >= 2 && quality > 0.4) {
       quality = Math.max(0.4, quality * 0.85);
       resize();
@@ -548,6 +577,8 @@ export function initBlackHoleGL(
       lastResize = now;
       slow = fast = 0;
     }
+    // A resize empties the canvas until the next frame: a blink, when the hole fills the screen.
+    if (holeDive.on && lastResize !== before) draw();
     winStart = now;
     winFrames = 0;
   };
@@ -608,6 +639,7 @@ export function initBlackHoleGL(
 
   /** Is this viewport point over the hole and its disk (an ellipse round them)? */
   const overHole = (x: number, y: number) => {
+    if (holeDive.t > 0.02) return false;
     const { cx, cy, shadowPx } = geometry();
     const dx = (x - cx) / (shadowPx * 5.6);
     const dy = (y - cy) / (shadowPx * (2.2 + 2.6 * Math.abs(Math.sin(view.incl))));

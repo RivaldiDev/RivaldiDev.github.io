@@ -1,0 +1,199 @@
+/* The scroll tour: the builds stop (scripts/tour/builds.ts). Every rule is under html.tour.
+   The script places everything with transforms from the top left corner, and sets --w: the width
+   of a screen in focus. */
+html.tour .tour-builds {
+  z-index: 1; /* the last one goes by in front of the horizon, the next layer of the page */
+  pointer-events: none;
+}
+html.tour .tour-builds ul {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+  margin: 0;
+}
+
+/* The title, met first, alone in the middle of the corridor. */
+html.tour .tour-builds h2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 200;
+  padding: 0 20px;
+  font-size: clamp(2.5rem, 1.2rem + 5.2vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  transform-origin: 50% 50%;
+}
+
+/* A build: a slab of glass with the page set in it. The box is the screen alone, so it turns
+   about its own middle; the words hang below it. */
+html.tour .tour-build {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 50vw);
+  backface-visibility: hidden;
+}
+html.tour .tour-build-screen {
+  --rim: clamp(5px, calc(var(--w, 50vw) * 0.0125), 12px);
+  aspect-ratio: auto;
+  padding: var(--rim);
+  border-radius: calc(var(--rim) + 14px);
+  background: linear-gradient(150deg, #4a4a4a 0%, #242424 28%, #191919 60%, #383838 100%);
+  /* The lit edge, and the thickness of the slab under it. The edge is soft and more than a pixel
+     wide: farther off it is drawn at half size, where a hard one breaks into dashes. */
+  box-shadow:
+    inset 0 0 1.5px 1.5px rgb(255 255 255 / 0.15),
+    inset 0 2px 1.5px rgb(255 255 255 / 0.3),
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 calc(var(--rim) * 0.5) 0 -1px #2c2c2c,
+    0 0 90px rgb(255 255 255 / 0.05);
+}
+html.tour .tour-build-screen img {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+}
+html.tour .tour-build-screen:focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 5px;
+}
+/* A band of light that slides over the glass as the camera goes by. */
+html.tour .tour-build-gloss {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  background: linear-gradient(105deg, transparent 34%, rgb(255 255 255 / 0.05) 40%, rgb(255 255 255 / 0.2) 49%, rgb(255 255 255 / 0.04) 56%, transparent 62%);
+}
+/* The dark of the distance. */
+html.tour .tour-build-shade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: #0b0b0b;
+}
+
+html.tour .tour-build-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  margin: 0;
+  padding: clamp(10px, calc(var(--w, 50vw) * 0.022), 20px) 6px 0;
+  cursor: pointer;
+}
+html.tour .tour-build-caption h3 {
+  font-size: clamp(1.25rem, calc(var(--w, 50vw) * 0.036), 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+}
+html.tour .tour-build-caption p {
+  grid-column: 1;
+  margin-top: 3px;
+  font-size: clamp(0.8125rem, calc(var(--w, 50vw) * 0.019), 1.125rem);
+  color: #b8b8b8;
+}
+html.tour .tour-build-open {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: block;
+  padding: 0.62em 1.08em;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  font-size: clamp(0.8125rem, calc(var(--w, 50vw) * 0.0165), 1.1875rem);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #f5f5f5;
+  transition: background-color 0.2s, color 0.2s;
+}
+@media (hover: hover) {
+  html.tour .tour-build:hover .tour-build-open {
+    background: #f5f5f5;
+    color: #101010;
+  }
+}
+
+/* Where we are among them, along the bottom. */
+html.tour .tour-builds-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 201;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 20px;
+  font-size: clamp(0.8125rem, 0.66rem + 0.16vw, 0.9375rem);
+  line-height: 20px;
+  color: #a5a5a5;
+  text-shadow: 0 0 2px #101010, 0 0 7px #101010; /* the horizon's bright edge is behind it at the end */
+}
+html.tour .tour-builds-hud i {
+  width: clamp(56px, 12vw, 200px);
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.2);
+}
+html.tour .tour-builds-hud b {
+  display: block;
+  height: 100%;
+  background: #f5f5f5;
+  transform-origin: 0 50%;
+}
+html.tour .tour-builds-count {
+  min-width: 3.6em;
+  font-variant-numeric: tabular-nums;
+  color: #f5f5f5;
+}
+
+/* Upright screens: builds pass where the counter is, some of them white, and go dark under it. */
+@media (max-aspect-ratio: 1/1) {
+  html.tour .tour-builds-fade {
+    position: absolute;
+    inset: -34px 0 -40px;
+    z-index: -1;
+    background: linear-gradient(transparent, rgb(16 16 16 / 0.92) 34px);
+  }
+}
+
+/* Phones on their side: one line of words, so the screen gets the height. */
+@media (max-height: 480px) {
+  html.tour .tour-build-caption {
+    padding-top: 8px;
+  }
+  html.tour .tour-build-caption h3 {
+    font-size: 1.0625rem;
+  }
+  html.tour .tour-build-caption p {
+    margin-top: 0;
+    font-size: 0.75rem;
+  }
+  html.tour .tour-build-open {
+    padding: 5px 12px;
+    font-size: 0.75rem;
+  }
+}
+
+/* The open preview, on a touch screen: its buttons are large enough for a finger. */
+@media (pointer: coarse) {
+  html.tour [role="dialog"] :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.8125rem;
+  }
+}

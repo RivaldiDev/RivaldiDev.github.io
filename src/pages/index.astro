@@ -1,17 +1,26 @@
 ---
+// The home page: one scroll-driven flight (scripts/tour/tour.ts). Without it, an ordinary page.
 import Layout from "@/layouts/Layout.astro";
 import GlassNavIsland from "@/components/GlassNavIsland";
 import Hero from "@/components/Hero.astro";
-import ChainMarquee from "@/components/ChainMarquee.astro";
-import LaunchpadShowcaseIsland from "@/components/LaunchpadShowcaseIsland";
+import TourNetworks from "@/components/tour/TourNetworks.astro";
+import TourBuilds from "@/components/tour/TourBuilds";
 import Footer from "@/components/Footer.astro";
+import "@/styles/tour.css";
 ---
 <Layout loader>
   <GlassNavIsland client:load />
   <Hero />
-  <ChainMarquee />
   <main>
-    <LaunchpadShowcaseIsland client:visible />
+    <TourNetworks />
+    <TourBuilds client:load />
   </main>
   <Footer />
+  <div id="tour-track" aria-hidden="true"></div>
+  <script>
+    // Here and not in site.ts, so that no other page loads the tour. It runs before site.ts, which
+    // starts it once the black hole is up.
+    import { initTour } from "@/scripts/tour/tour";
+    window.startTour = initTour;
+  </script>
 </Layout>

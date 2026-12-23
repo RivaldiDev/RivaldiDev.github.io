@@ -1114,6 +1114,11 @@ export function GlassLayer({
                     const pc2 = page.ctx
                     pc2.setTransform(1, 0, 0, 1, 0, 0)
                     pc2.clearRect(0, 0, page.canvas.width, page.canvas.height)
+                    // One pixel too faint to see. Chromium goes on handing out a canvas's old picture when
+                    // it was only cleared: with nothing behind the glass, what had been there stayed in it.
+                    pc2.globalAlpha = 1
+                    pc2.fillStyle = 'rgba(16,16,16,0.01)'
+                    pc2.fillRect(0, 0, 1, 1)
                     pc2.setTransform(at.a, at.b, at.c, at.d, at.e + ex, at.f + ey)
                     const found = { pinned: [] as Element[], touched: false, loose: false }
                     drawDom(pc2, root, {
@@ -1297,9 +1302,10 @@ export function GlassLayer({
     if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
     // The page says what is behind the glass has changed without anything moving (a section
     // hidden or shown by script): a picture held with room to spare would keep showing it.
+    // (`dirty`, not only `repaint`: what the rim mirrors is a picture of its own, taken again only then.)
     const onRepaint = () => {
       page.stale = true
-      view.repaint = true
+      view.dirty = true
       engine.wake()
     }
     addEventListener('glass-repaint', onRepaint)

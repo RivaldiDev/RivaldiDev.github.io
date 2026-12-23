@@ -1,0 +1,66 @@
+@import "./tour-networks.css";
+@import "./tour-builds.css";
+@import "./tour-landing.css";
+
+/* The scroll tour (scripts/tour/tour.ts). Everything here is under html.tour, which the script
+   sets when it runs: without it the page is an ordinary one. */
+html.tour #tour-track {
+  width: 1px;
+}
+html.tour :is(#top, #networks, #projects, #contact) {
+  position: fixed;
+  inset: 0 0 auto 0;
+  margin: 0;
+}
+html.tour :is(#networks, #projects) {
+  height: 100lvh;
+  max-width: none;
+  padding: 0;
+  overflow: clip;
+}
+/* Following a link gives its section the focus, so that Tab goes on from there: nothing to see. */
+html.tour :is(#top, #networks, #projects, #contact):focus {
+  outline: none;
+}
+
+
+/* The hero is a fixed layer too, so a short phone has to hold all of it at once: closer together
+   on a small one, and on one on its side the headline on a single line. */
+@media (max-width: 1023px) and (max-height: 700px) {
+  html.tour #top {
+    min-height: 100svh;
+    padding-top: 4.75rem;
+    padding-bottom: 0.75rem;
+  }
+  html.tour #top .type-subhead {
+    margin-top: 0.625rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  html.tour #top astro-island > div {
+    margin-top: 1rem;
+  }
+  html.tour #top dl {
+    margin-top: 1rem;
+    padding-block: 0.625rem;
+  }
+}
+@media (max-width: 1023px) and (max-height: 480px) {
+  html.tour #top h1 span {
+    display: inline;
+  }
+}
+/* The very smallest: a little closer still upright, and on its side without the numbers. */
+@media (max-width: 1023px) and (max-height: 600px) and (orientation: portrait) {
+  html.tour #top :is(astro-island > div, dl) {
+    margin-top: 0.75rem;
+  }
+  html.tour #top dl {
+    padding-block: 0.5rem;
+  }
+}
+@media (max-width: 1023px) and (max-height: 340px) {
+  html.tour #top dl {
+    display: none;
+  }
+}

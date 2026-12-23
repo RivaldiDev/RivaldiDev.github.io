@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { LAUNCHPADS, type LaunchpadItem } from "@/data/launchpads";
+import { LAUNCHPADS } from "@/data/launchpads";
+import PreviewDialog from "@/components/PreviewDialog";
 
 /** Marquee: two rows drifting opposite ways, the bright and dark builds mixed. */
 const MARQUEE_ROWS = [
@@ -235,26 +235,6 @@ function MarqueeRow({ ids, reverse, onOpen }: { ids: string[]; reverse?: boolean
 
 export default function LaunchpadShowcaseIsland() {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [viewport, setViewport] = useState<"desktop" | "tablet">("desktop");
-
-  const activePad: LaunchpadItem | null =
-    LAUNCHPADS.find((p) => p.id === openId) ?? null;
-
-  useEffect(() => {
-    if (!openId) return;
-    // The page scrolls on html (its overflow-x: clip keeps the body's from reaching the window).
-    const de = document.documentElement;
-    const prev = de.style.overflow;
-    de.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenId(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      de.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [openId]);
 
   return (
     <section id="projects" className="mx-auto max-w-6xl px-5 py-[clamp(2rem,7svh,6rem)]">
@@ -265,115 +245,7 @@ export default function LaunchpadShowcaseIsland() {
         <MarqueeRow ids={MARQUEE_ROWS[1]} reverse onOpen={setOpenId} />
       </div>
 
-      {/* In document.body: the section moves with the scroll (site.ts), and a transformed
-          parent would carry this full-screen preview along with it. */}
-      {activePad && createPortal(
-        <div
-          className="fixed inset-0 z-50 flex flex-col bg-black/85 p-2 backdrop-blur-md sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${activePad.name}, ${activePad.title}`}
-          onClick={() => setOpenId(null)}
-        >
-          <div
-            className="mx-auto flex h-full w-full max-w-[1440px] flex-col overflow-hidden rounded-[20px] border border-white/15 bg-[#101010]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/12 bg-[#101010] px-3 py-2.5 sm:px-4">
-              <div className="mr-1 flex items-center gap-2">
-                <span className="text-[12px] font-semibold text-[#f5f5f5]">{activePad.name}</span>
-                <span className="max-w-[180px] truncate text-[12px] text-[#a5a5a5] sm:max-w-none">
-                  {activePad.title}
-                </span>
-              </div>
-
-              <div className="thin-scroll hidden max-w-xl flex-nowrap items-center gap-1 overflow-x-auto xl:flex">
-                {LAUNCHPADS.map((p) => {
-                  const on = p.id === activePad.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setOpenId(p.id)}
-                      className="shrink-0 rounded-md px-2 py-0.5 text-[11px] transition-colors cursor-pointer"
-                      style={{
-                        background: on ? "var(--color-cta)" : "rgba(255,255,255,0.06)",
-                        color: on ? "#101010" : "#a5a5a5",
-                        fontWeight: on ? 600 : 400,
-                      }}
-                    >
-                      {p.name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="ml-auto flex items-center gap-1.5">
-                <div className="hidden rounded-full border border-white/12 bg-white/[0.04] p-0.5 sm:flex">
-                  <button
-                    type="button"
-                    onClick={() => setViewport("desktop")}
-                    className="rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer"
-                    style={{
-                      background:
-                        viewport === "desktop"
-                          ? "rgba(255,255,255,0.16)"
-                          : "transparent",
-                      color: viewport === "desktop" ? "#fff" : "#a5a5a5",
-                    }}
-                  >
-                    Desktop
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewport("tablet")}
-                    className="rounded-full px-2.5 py-0.5 font-mono text-[10px] cursor-pointer"
-                    style={{
-                      background:
-                        viewport === "tablet"
-                          ? "rgba(255,255,255,0.16)"
-                          : "transparent",
-                      color: viewport === "tablet" ? "#fff" : "#a5a5a5",
-                    }}
-                  >
-                    Tablet
-                  </button>
-                </div>
-                <a
-                  href={activePad.demoPath}
-                  className="rounded-full border border-white/18 bg-white/10 px-3 py-1 font-mono text-[10px] text-white hover:bg-white/20"
-                >
-                  Full Page
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setOpenId(null)}
-                  className="rounded-full border border-white/18 px-3 py-1 font-mono text-[10px] text-white hover:bg-white/15 cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-
-            <div className="flex flex-1 justify-center overflow-hidden bg-[#101010]">
-              <iframe
-                key={activePad.id}
-                src={activePad.previewUrl}
-                title={activePad.title}
-                className="h-full w-full border-0 bg-black transition-all duration-200"
-                style={{
-                  maxWidth: viewport === "tablet" ? 820 : "100%",
-                  boxShadow:
-                    viewport === "tablet"
-                      ? "0 0 0 1px rgba(255,255,255,0.14)"
-                      : "none",
-                }}
-              />
-            </div>
-          </div>
-        </div>,
-        document.body,
-      )}
+      <PreviewDialog openId={openId} setOpenId={setOpenId} />
     </section>
   );
 }

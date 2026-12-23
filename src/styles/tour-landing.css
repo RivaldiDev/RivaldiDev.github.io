@@ -1,0 +1,125 @@
+/* The scroll tour: the landing stop (scripts/tour/landing.ts). Every rule is under html.tour.
+   The footer is a fixed layer the size of the screen: headline above the horizon, the rest on the
+   surface below it, and the galaxy running on past the bottom edge at every size. */
+html.tour #contact.site-footer {
+  /* Wider than on the ordinary page, for a flatter horizon, and never so small that the image
+     ends above the bottom of a tall screen. */
+  --band: max(145vw, 150lvh);
+  /* clear of the nav (the height is the script's) */
+  padding-top: clamp(4.75rem, 13svh, 6.5rem);
+  overflow: clip;
+}
+/* What room is left goes above the headline and below the buttons. */
+html.tour #contact::before,
+html.tour #contact::after {
+  content: "";
+  flex: 1 1 0;
+}
+html.tour #contact::before {
+  flex-grow: 1.15;
+}
+/* The tour has one sky for the whole flight: the footer's own stays out of it. */
+html.tour .galaxy-zone {
+  display: none;
+}
+html.tour #contact > .max-w-4xl {
+  max-width: 92rem;
+  padding-top: 0;
+}
+/* The end of the flight: a size up from the ordinary page. */
+html.tour #contact .type-closing {
+  font-size: clamp(min(2.25rem, 10.2vw), min(1.1rem + 3.6vw, 10svh), 6rem);
+}
+html.tour #contact .galaxy-text {
+  text-wrap: balance;
+}
+/* A large monitor: the words and buttons on the surface grow with the headline. */
+@media (min-width: 1800px) and (min-height: 900px) {
+  html.tour #contact .galaxy-text {
+    max-width: 30em;
+    font-size: clamp(1.1875rem, 0.24rem + 0.84vw, 1.75rem);
+  }
+  html.tour #contact .horizon-surface astro-island a {
+    zoom: 1.15;
+  }
+}
+html.tour #contact .horizon {
+  --gap: clamp(0.6rem, 2.2svh, 1.5rem);
+  min-height: 0;
+}
+html.tour #contact .horizon-surface {
+  padding-top: calc(var(--gap) + clamp(1.25rem, 6.5svh, 4.5rem));
+  padding-bottom: clamp(1rem, 4svh, 3rem);
+}
+
+/* The round body, in the image's units and its box; it moves and grows about the horizon's crest,
+   which is 0.45 in and 0.055 down. */
+html.tour .landing-globe {
+  position: absolute;
+  left: calc(50% - var(--unit) * 0.45);
+  top: calc(var(--gap) - var(--unit) * 0.055);
+  width: calc(var(--unit) * 0.9);
+  height: calc(var(--unit) * 0.47);
+  transform-origin: calc(var(--unit) * 0.45) calc(var(--unit) * 0.055);
+  pointer-events: none;
+}
+html.tour .landing-globe > * {
+  position: absolute;
+  max-width: none;
+}
+html.tour .landing-globe > .horizon-band {
+  left: 50%;
+  top: 0;
+  /* Instead of ending with the image's box it melts into the disc: at the bottom, and at the sides,
+     over what is mostly past the screen's edges once we have landed. */
+  --edge: max(24%, 50% - 50vw);
+  mask-image: linear-gradient(
+      to right,
+      transparent,
+      rgb(0 0 0 / 0.16) calc(var(--edge) * 0.3),
+      rgb(0 0 0 / 0.84) calc(var(--edge) * 0.7),
+      #000 var(--edge),
+      #000 calc(100% - var(--edge)),
+      rgb(0 0 0 / 0.84) calc(100% - var(--edge) * 0.7),
+      rgb(0 0 0 / 0.16) calc(100% - var(--edge) * 0.3),
+      transparent
+    ),
+    linear-gradient(to bottom, #000 76%, transparent 99%);
+  mask-composite: intersect;
+}
+html.tour .landing-disc {
+  left: calc(var(--unit) * -0.5);
+  top: calc(var(--unit) * 0.035);
+  width: calc(var(--unit) * 1.9);
+}
+html.tour .landing-far {
+  left: calc(var(--unit) * -0.6);
+  top: calc(var(--unit) * -0.145);
+  width: calc(var(--unit) * 2.1);
+}
+html.tour .landing-near {
+  left: calc(var(--unit) * -0.01);
+  top: calc(var(--unit) * -0.065);
+  width: calc(var(--unit) * 0.92);
+}
+
+/* The light behind the edge: a wide glow, and the thin flare as it breaks over. */
+html.tour :is(.landing-dawn, .landing-flare) {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  pointer-events: none;
+}
+html.tour .landing-dawn {
+  --w: max(110vw, 100svh);
+  width: var(--w);
+  height: 90svh;
+  margin: -45svh 0 0 calc(var(--w) / -2);
+}
+html.tour .landing-flare {
+  top: var(--gap);
+  --w: max(76vw, 44rem);
+  width: var(--w);
+  height: calc(var(--w) / 2.5);
+  margin: calc(var(--w) / -5) 0 0 calc(var(--w) / -2);
+}

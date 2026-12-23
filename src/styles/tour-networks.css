@@ -1,0 +1,121 @@
+/* The scroll tour: the networks stop (scripts/tour/networks.ts). Every rule is under html.tour. */
+
+/* Everything in the picture hangs from one point, the top left corner: the script places it. */
+html.tour .tour-networks {
+  --disc: clamp(4.75rem, 22.5vw, 8rem); /* a world at its nearest */
+  --logo: 0.68;
+  --name: clamp(0.8rem, 3.9vw, 1.1rem);
+}
+@media (max-height: 500px) {
+  html.tour .tour-networks {
+    --disc: clamp(3.5rem, 19.5vh, 4.75rem);
+    --name: 0.9rem;
+  }
+}
+@media (min-width: 800px) and (min-height: 501px) {
+  html.tour .tour-networks {
+    --disc: clamp(6rem, min(19.5vh, 12.5vw), 13rem);
+    --logo: 0.66;
+    --name: clamp(1.2rem, min(3.7vh, 2.4vw), 2.2rem);
+  }
+}
+html.tour .tour-networks :is(h2, ul) {
+  margin: 0;
+}
+html.tour .tour-networks h2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: clamp(1.4rem, min(0.5rem + 2.9vw, 7.1vh), 5rem);
+  line-height: 1.02;
+  white-space: nowrap;
+}
+html.tour .tour-networks ul {
+  display: block;
+  max-width: none;
+}
+html.tour .tour-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: var(--disc);
+  height: var(--disc);
+}
+
+/* A dark globe, lit from the middle of the system: the script turns .tour-lit towards it. */
+html.tour .tour-disc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1d1d1f 0%, #161617 55%, #0c0c0d 100%);
+}
+html.tour .tour-lit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 96% 50%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.07) 42%, transparent 66%);
+  box-shadow:
+    inset calc(var(--disc) * -0.02) 0 calc(var(--disc) * 0.03) calc(var(--disc) * -0.012) rgb(255 255 255 / 0.85),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    calc(var(--disc) * 0.05) 0 calc(var(--disc) * 0.2) calc(var(--disc) * -0.05) rgb(255 255 255 / 0.22);
+}
+html.tour .tour-disc img {
+  position: relative;
+  width: calc(var(--disc) * var(--logo));
+  height: calc(var(--disc) * var(--logo));
+}
+html.tour .tour-name {
+  position: absolute;
+  top: calc(100% + var(--name) * 0.35);
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--name);
+  line-height: 1.1;
+  color: #f5f5f5;
+  text-align: center;
+  text-shadow: 0 0 0.6em #101010, 0 0 0.25em #101010;
+}
+
+/* A tall screen has a tall, narrow orbit: the heading stands in it on two lines. */
+@media (max-aspect-ratio: 1/1) {
+  /* The far worlds are the smallest here: their names have to start larger to be read back there. */
+  html.tour .tour-networks {
+    --name: clamp(0.9rem, 4.3vw, 1.5rem);
+  }
+  html.tour .tour-networks h2 {
+    font-size: clamp(1.5rem, 7.7vw, 4.5rem);
+  }
+  html.tour .tour-networks h2 span {
+    display: block;
+  }
+  /* And no room beside it for a name on one line. */
+  html.tour .tour-name {
+    width: min-content;
+    white-space: normal;
+  }
+}
+
+/* The orbits: one drawing, laid down in depth by the script. Its middle is the corner. */
+html.tour .tour-orbits {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+}
+html.tour .tour-orbits svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html.tour .tour-orbits circle {
+  stroke: url("#tour-orbit-line");
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+}
+html.tour .tour-orbits .is-faint {
+  opacity: 0.55;
+}
